@@ -1,0 +1,213 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { douyinVideos, profile, projects } from '../data/content.js'
+import { BigTitle, Mask } from '../motion/Split.jsx'
+import CountUp from '../motion/CountUp.jsx'
+import SpotlightCard from './SpotlightCard.jsx'
+import { noOwnBorder, spotProject } from '../motion/spotlight.js'
+
+// 没有封面图时，用项目色生成一张点线网络占位图（每张随种子不同）
+function CoverArt({ seed, accent, label }) {
+  let s = seed * 9301 + 49297
+  const rand = () => ((s = (s * 9301 + 49297) % 233280) / 233280)
+  const pts = Array.from({ length: 26 }, () => [rand() * 800, rand() * 450])
+  const lines = []
+  pts.forEach((a, i) =>
+    pts.slice(i + 1).forEach((b) => {
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1])
+      if (d < 190) lines.push([a, b, 1 - d / 190])
+    }),
+  )
+  return (
+    <svg className="cover-art" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label}>
+      <defs>
+        <radialGradient id={`g${seed}`} cx="70%" cy="30%" r="80%">
+          <stop offset="0" stopColor={accent} stopOpacity="0.55" />
+          <stop offset="0.55" stopColor={accent} stopOpacity="0.08" />
+          <stop offset="1" stopColor="#081a24" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="800" height="450" fill="#0d2734" />
+      <rect width="800" height="450" fill={`url(#g${seed})`} />
+      {lines.map(([a, b, o], i) => (
+        <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={accent} strokeOpacity={o * 0.6} strokeWidth="1" />
+      ))}
+      {pts.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={i % 5 === 0 ? 3.2 : 1.8} fill="#fff4ea" />
+      ))}
+    </svg>
+  )
+}
+
+// 悬停静音预览，点击打开弹窗带声音播放
+// 项目封面循环动画：进入视口才加载并播放，离开就暂停；开始播放后再淡入，避免黑帧
+function CoverVideo({ src }) {
+  const ref = useRef(null)
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const v = ref.current
+    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        if (!v.getAttribute('src')) v.setAttribute('src', src)
+        v.play().catch(() => {})
+      } else v.pause()
+    }, { threshold: 0.2 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [src])
+  return <video ref={ref} className={`cover-video ${on ? 'is-on' : ''}`} muted loop playsInline preload="none" aria-hidden="true" onPlaying={() => setOn(true)} />
+}
+
+function VideoTile({ v, i, onOpen }) {
+  const ref = useRef(null)
+  const play = () => ref.current?.play().catch(() => {})
+  const stop = () => ref.current?.pause()
+  const wide = v.ratio === '16:9'
+  return (
+    <figure className={`vtile ${wide ? 'is-wide' : ''}`}>
+      <button
+        className="vtile-btn"
+        onMouseEnter={play}
+        onMouseLeave={stop}
+        onFocus={play}
+        onBlur={stop}
+        onClick={() => v.src && onOpen(v)}
+        aria-label={`播放：${v.title}`}
+        disabled={!v.src}
+      >
+        {v.src ? (
+          <video ref={ref} src={v.src} poster={v.poster || undefined} muted loop playsInline preload="none" />
+        ) : (
+          <CoverArt seed={i + 20} accent={i % 2 ? '#46c8ff' : '#ff7a2f'} label={v.title} />
+        )}
+        <span className="vtile-play" aria-hidden="true" />
+      </button>
+      <figcaption>
+        <strong>{v.title}</strong>
+        <span>{v.tool}</span>
+      </figcaption>
+    </figure>
+  )
+}
+
+function Lightbox({ v, onClose }) {
+  const closeRef = useRef(null)
+  useEffect(() => {
+    closeRef.current?.focus()
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+  return (
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={v.title} onClick={onClose}>
+      <div className={`lightbox-inner ${v.ratio === '16:9' ? 'is-wide' : ''}`} onClick={(e) => e.stopPropagation()}>
+        <video src={v.src} poster={v.poster || undefined} controls autoPlay playsInline />
+        <div className="lightbox-bar">
+          <div>
+            <strong>{v.title}</strong>
+            <span>{v.tool}</span>
+          </div>
+          <button ref={closeRef} className="btn btn-ghost btn-sm" onClick={onClose}>关闭</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function Projects() {
+  const rail = useRef(null)
+  const [active, setActive] = useState(null)
+  const close = useCallback(() => setActive(null), [])
+  const scroll = (dir) => {
+    const el = rail.current
+    if (!el) return
+    const tile = el.querySelector('.vtile')
+    const step = tile ? tile.getBoundingClientRect().width + 20 : 300
+    el.scrollBy({ left: dir * step, behavior: 'smooth' })
+  }
+
+  return (
+    <section className="work band" id="work">
+      <div className="wrap">
+        <BigTitle text="SELECTED WORK" />
+        <div className="section-head">
+          <Mask as="h2" className="h2">精选项目</Mask>
+          <Mask as="p" className="section-note">投放素材、AI 短片、本地工作流和 AE 包装，挑了六个有代表性的。</Mask>
+        </div>
+
+        <div className="project-grid">
+          {projects.map((p, i) => (
+            <SpotlightCard
+              key={p.title}
+              className={`project ${p.size === 'wide' ? 'is-wide' : ''}`}
+              style={{ '--accent': p.accent, ...noOwnBorder }}
+              {...spotProject(p.accent)}
+            >
+              <div className="project-cover">
+                <div className="project-cover-inner">
+                  {p.cover ? <img src={p.cover} alt={p.title} loading="lazy" /> : <CoverArt seed={i + 1} accent={p.accent} label={p.title} />}
+                  {p.video && <CoverVideo src={p.video} />}
+                </div>
+                <span className="project-kind">{p.kind}</span>
+              </div>
+              <div className="project-body">
+                <h3 className="h3">{p.title}</h3>
+                <p>{p.desc}</p>
+                {p.metrics && (
+                  <div className="project-metrics">
+                    {p.metrics.map((m) => (
+                      <span key={m.l} data-count-host>
+                        <b><CountUp value={m.v} /></b>
+                        {m.l}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <ul className="tags">
+                  {p.tags.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </div>
+            </SpotlightCard>
+          ))}
+        </div>
+
+        <div className="section-head reel-head">
+          <div>
+            <h3 className="h3">抖音作品</h3>
+            <p className="section-note">悬停预览，点开看带声音的完整版。</p>
+          </div>
+          <div className="reel-ctrl">
+            {profile.douyinUrl && (
+              <a className="btn btn-ghost" href={profile.douyinUrl} target="_blank" rel="noreferrer">
+                打开抖音主页
+              </a>
+            )}
+            <button className="icon-btn" onClick={() => scroll(-1)} aria-label="上一个">‹</button>
+            <button className="icon-btn" onClick={() => scroll(1)} aria-label="下一个">›</button>
+          </div>
+        </div>
+        <div
+          className="reel"
+          ref={rail}
+          tabIndex={0}
+          aria-label="抖音作品列表"
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight') scroll(1)
+            if (e.key === 'ArrowLeft') scroll(-1)
+          }}
+        >
+          {douyinVideos.map((v, i) => (
+            <VideoTile key={v.title} v={v} i={i} onOpen={setActive} />
+          ))}
+        </div>
+      </div>
+      {active && <Lightbox v={active} onClose={close} />}
+    </section>
+  )
+}

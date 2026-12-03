@@ -1,0 +1,74 @@
+import { useState } from 'react'
+import { profile } from '../data/content.js'
+import { BigTitle, Mask, SplitChars } from '../motion/Split.jsx'
+
+export default function Contact() {
+  const [copied, setCopied] = useState('')
+
+  const copy = async (text, key) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(key)
+      setTimeout(() => setCopied(''), 1800)
+    } catch {
+      setCopied('fail')
+    }
+  }
+
+  return (
+    <section className="contact" id="contact">
+      <div className="contact-glow" aria-hidden="true" />
+      <div className="wrap contact-inner">
+        <BigTitle text="CONTACT" />
+        <h2 className="contact-title" aria-label="有片子要做，找我聊聊。">
+          <SplitChars text="有片子要做，" className="contact-line" />
+          <SplitChars text="找我聊聊。" className="contact-line" />
+        </h2>
+        <Mask as="p" className="contact-sub">AI 短片、信息流素材、AE 包装或者工作流搭建，都可以先发个需求过来。</Mask>
+
+        <div className="contact-grid">
+          <div className="contact-lines">
+            <div className="cline">
+              <span className="cline-k">邮箱</span>
+              <a className="cline-v" href={`mailto:${profile.email}`}>{profile.email}</a>
+              <button className="btn btn-ghost btn-sm" onClick={() => copy(profile.email, 'email')}>
+                {copied === 'email' ? '已复制' : '复制'}
+              </button>
+            </div>
+            <div className="cline">
+              <span className="cline-k">电话</span>
+              <a className="cline-v" href={`tel:${profile.phone}`}>{profile.phone}</a>
+              <button className="btn btn-ghost btn-sm" onClick={() => copy(profile.phone, 'phone')}>
+                {copied === 'phone' ? '已复制' : '复制'}
+              </button>
+            </div>
+            <div className="cline">
+              <span className="cline-k">所在地</span>
+              <span className="cline-v">{profile.location}</span>
+            </div>
+            {copied === 'fail' && <p className="copy-fail">浏览器没允许复制，请手动选中文字。</p>}
+          </div>
+
+          <figure className="qr">
+            {profile.douyinUrl ? (
+              <a href={profile.douyinUrl} target="_blank" rel="noreferrer" aria-label="打开抖音主页">
+                <img src={profile.douyinQr} alt="抖音主页二维码" />
+              </a>
+            ) : (
+              <img src={profile.douyinQr} alt="抖音主页二维码" />
+            )}
+            <figcaption>
+              抖音扫一扫，或
+              {profile.douyinUrl ? <a className="qr-link" href={profile.douyinUrl} target="_blank" rel="noreferrer">打开抖音主页</a> : '搜索刘成'}
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <footer className="footer wrap">
+        <span>© {new Date().getFullYear()} {profile.name}</span>
+        <a href="#top">回到顶部</a>
+      </footer>
+    </section>
+  )
+}

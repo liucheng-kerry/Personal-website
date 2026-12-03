@@ -1,0 +1,175 @@
+// 网站全部文案和素材都在这里改。
+// 图片放 public/images/，视频放 public/videos/，路径写成 "/images/xxx.jpg"、"/videos/xxx.mp4"。
+// 某个视频/封面留空字符串时，页面会显示占位画面，不会报错。
+
+export const profile = {
+  name: '刘成',
+  nameEn: 'LIU CHENG',
+  role: 'AI 视频创作者 / 动效设计',
+  heroLine: '用大模型写、用 AI 画、用 AE 让它动起来。',
+  heroSub: 'AIGC 全链路内容生产，Claude Code 与 WorkBuddy 重度用户，ComfyUI 本地模型搭建者，让免费生图、生视频成为可能，AE 包装高手。',
+  heroVideo: '/videos/hero.mp4', // 首页背景视频：代码渲染的 12 秒无缝循环（Plexus 点线 + Saber 光带 + 粒子），可替换
+  avatar: '/images/avatar-cutout.webp', // 已抠图的透明底人像；原图是 avatar.png
+  grain: true, // 全站杂色颗粒，不想要改成 false
+  douyinQr: '/images/douyin-qr.png',
+  douyinUrl: 'https://www.douyin.com/user/MS4wLjABAAAACAjqL7PskeBxDetwB6lOogavklgxM78DqnSZVuLu1EhmDOfT6vkycH68BEt4TPRW',
+  email: '1834482084@qq.com',
+  phone: '19121927869',
+  location: '深圳 · 宝安',
+  intro: [
+    '物联网工程出身，2024 年开始做短视频，先后负责 IP 账号孵化和千川 / ADQ 信息流素材，熟练使用 AE、剪映和各种 AI 工具。',
+    '现在把主要精力放在 AI 上：从文案、图像、视频到 BGM 的整条链路都能独立跑通，也会用 Claude Code、WorkBuddy 这类 agent 工具写 skill、搭工作流，把重复的制作环节变成可复用的管线。',
+  ],
+}
+
+export const stats = [
+  { value: '1500+', label: '单条千川素材出单', note: '雁涵 · 抖音千川' },
+  { value: '700+', label: '单条 ADQ 素材出单', note: '雁涵 · 腾讯广告' },
+  { value: '10w+', label: '孵化账号最高粉丝', note: '费勇 · 国学赛道' },
+  { value: '10–13', label: '每日信息流素材产出', note: '剪辑 + 包装 + 音效' },
+]
+
+export const experience = [
+  {
+    time: '2026.03 – 2026.08',
+    company: '榜样起飞教育科技有限公司',
+    title: '剪辑 / 运营',
+    desc: '千川与 ADQ 双平台信息流素材全流程制作：混剪、节奏编排、调色包装、音效设计，持续优化完播率与互动数据。',
+  },
+  {
+    time: '2024.08 – 2025.12',
+    company: '君子求己（深圳）文化传媒有限公司',
+    title: '剪辑 / 运营',
+    desc: '多个 IP 账号从 0 到 1 孵化：定位、人设、内容策划、脚本与制作。独立落地 Docker + HeyGem 本地数字人方案，降低视频制作成本。',
+  },
+  {
+    time: '2020 – 2024',
+    company: '长沙大学',
+    title: '物联网工程 · 本科',
+    desc: '两届英语社社长，组织校级比赛，参与师生约 300 人。',
+  },
+]
+
+// 精选项目：cover 填图片路径即可替换占位画面；accent 决定占位画面的色调
+export const projects = [
+  {
+    title: 'AIGC 全链路短片',
+    kind: 'AI 视频',
+    cover: '/images/projects/aigc.webp',
+    video: '/videos/projects/aigc.mp4', // 6 秒无缝循环，滚到时播放
+    accent: '#ff7a2f',
+    desc: '文案（Gemini / DeepSeek / 豆包）→ 图像（Nano Banana / Flux 2）→ 视频（可灵 / 即梦 / Seedance）→ AI 生成 BGM，一个人完成从脚本到成片。',
+    tags: ['大模型脚本', 'AI 生图', 'AI 视频', 'AI BGM'],
+    size: 'wide',
+  },
+  {
+    title: '雁涵 · 信息流广告素材',
+    kind: '信息流投放',
+    cover: '/images/projects/feed.webp',
+    video: '/videos/projects/feed.mp4', // 6 秒无缝循环，滚到时播放
+    accent: '#46c8ff',
+    desc: '“黄金 3 秒”开头 + 快节奏混剪 + 调色包装。单条素材在千川出单 1500+，在 ADQ 出单 700+。',
+    tags: ['千川', 'ADQ', 'PR / 剪映', '调色音效'],
+    metrics: [
+      { v: '1500+', l: '千川单条出单' },
+      { v: '700+', l: 'ADQ 单条出单' },
+    ],
+  },
+  {
+    title: 'ComfyUI 批量出图管线',
+    kind: '本地工作流',
+    cover: '/images/projects/comfy.webp',
+    video: '/videos/projects/comfy.mp4', // 6 秒无缝循环，滚到时播放
+    accent: '#b6f0c9',
+    desc: '按业务场景训练 LoRA、搭建 ComfyUI 节点流，把风格统一的批量出图变成一次配置、反复使用。',
+    tags: ['ComfyUI', 'LoRA 训练', '批量化'],
+  },
+  {
+    title: 'Docker + HeyGem 本地数字人',
+    kind: '技术方案',
+    cover: '/images/projects/human.webp',
+    video: '/videos/projects/human.mp4', // 6 秒无缝循环，滚到时播放
+    accent: '#f6d36b',
+    desc: '自己啃下部署，在本地跑通数字人口播生成，不再按条付费，口播类内容的产能明显上来了。',
+    tags: ['Docker', 'HeyGem', '数字人口播'],
+  },
+  {
+    title: 'IP 账号孵化',
+    kind: '内容运营',
+    cover: '/images/projects/ip.webp',
+    video: '/videos/projects/ip.mp4', // 6 秒无缝循环，滚到时播放
+    accent: '#ff9fb8',
+    desc: '国学、情感等赛道 IP 从 0 到 1：费勇（国学）10w+ 粉丝，柒姐（情感）8w+ 粉丝，艳阳（情感）2w+ 粉丝。',
+    tags: ['账号定位', '脚本策划', '口播剪辑'],
+    metrics: [
+      { v: '10w+', l: '费勇 · 国学' },
+      { v: '8w+', l: '柒姐 · 情感' },
+    ],
+  },
+  {
+    title: 'AE 粒子与光效包装',
+    kind: '动效特效',
+    cover: '/images/projects/ae.webp',
+    video: '/videos/projects/ae.mp4', // 6 秒无缝循环，滚到时播放
+    accent: '#9d8cff',
+    desc: '用 Particular 做粒子、Saber 做光线描边、Plexus 做点线网络、Element 3D 做三维文字，给片头和标题做包装。',
+    tags: ['Particular', 'Saber', 'Plexus', 'Element 3D'],
+    size: 'wide',
+  },
+]
+
+// 抖音作品：视频放 public/videos/works/，封面放 public/images/posters/
+// ratio 填 '9:16'（竖版）或 '16:9'（横版），作品墙会按比例排版；点击作品会弹窗带声音播放
+export const douyinVideos = [
+  { title: 'Claude 宣称证明了黎曼猜想？', tool: '知识科普 / 信息图动画', src: '/videos/works/riemann.mp4', poster: '/images/posters/riemann.jpg', ratio: '16:9' },
+  { title: '怎么会有这么可爱的猫咪', tool: 'AI 短片', src: '/videos/works/cat.mp4', poster: '/images/posters/cat.jpg', ratio: '9:16' },
+  { title: '你丢的是这个旧耳机吗', tool: 'AI 复古短剧', src: '/videos/works/axe.mp4', poster: '/images/posters/axe.jpg', ratio: '16:9' },
+  { title: '婚姻的真相是什么？', tool: 'MG 动画短片', src: '/videos/works/marriage.mp4', poster: '/images/posters/marriage.jpg', ratio: '9:16' },
+  { title: '活人感 AI vlog', tool: 'AI vlog', src: '/videos/works/vlog.mp4', poster: '/images/posters/vlog.jpg', ratio: '16:9' },
+]
+
+export const strengths = [
+  {
+    group: 'AI',
+    title: '大模型使用',
+    desc: '用 Gemini、DeepSeek、豆包、Claude 写脚本、拆分镜、改文案，知道每个模型擅长什么、提示词怎么写才稳定。',
+    tools: ['Gemini', 'DeepSeek', '豆包', 'Claude'],
+  },
+  {
+    group: 'AI',
+    title: 'AI 生图',
+    desc: 'Nano Banana、Flux 2 出图，配合 LoRA 控制人物和风格一致性，适合分镜、封面和批量素材。',
+    tools: ['Nano Banana', 'Flux 2', 'LoRA'],
+  },
+  {
+    group: 'AI',
+    title: 'AI 视频与 BGM',
+    desc: '可灵、即梦、Seedance 生成镜头，再配 AI 生成的 BGM 和音效，节奏卡点由剪辑来收。',
+    tools: ['可灵', '即梦', 'Seedance', 'AI 配乐'],
+  },
+  {
+    group: 'Agent',
+    title: 'Claude Code / WorkBuddy',
+    desc: '把 agent 当成搭档用：让它读文件、写脚本、批量处理素材，复杂任务拆成步骤交给它跑。',
+    tools: ['Claude Code', 'WorkBuddy'],
+  },
+  {
+    group: 'Agent',
+    title: 'Skill 与本地工作流',
+    desc: '把常用流程写成 skill，复用到下一个项目；本地搭 ComfyUI 节点流和 Docker 服务，数据不出电脑。',
+    tools: ['Skill 编写', 'ComfyUI', 'Docker'],
+  },
+  {
+    group: 'AE',
+    title: 'AE 特效与动效',
+    desc: '标题动效、转场、粒子、光效、三维文字。熟悉主流插件，能把 AI 生成的镜头包装成完整成片。',
+    tools: ['Particular', 'Saber', 'Plexus', 'Element 3D', 'PR', '剪映'],
+  },
+]
+
+export const nav = [
+  { id: 'about', label: '经历' },
+  { id: 'work', label: '作品' },
+  { id: 'skills', label: '能力' },
+  { id: 'contact', label: '联系' },
+]

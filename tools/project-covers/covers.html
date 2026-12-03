@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#000}</style></head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<img id="cat" src="cat.jpg"><img id="vlog" src="vlog.jpg"><img id="axe" src="axe-cover.jpg"><img id="marriage" src="marriage.jpg">
+<script>
+const W = 1920, H = 1080, TAU = Math.PI * 2
+const c = document.getElementById('c'), ctx = c.getContext('2d')
+const CN = '"Noto Sans CJK SC", "Noto Sans CJK JP", sans-serif'
+const EN = '"DM Sans", "Noto Sans CJK SC", sans-serif'
+const MONO = '"DejaVu Sans Mono", monospace'
+const ORANGE = '255,122,47', CYAN = '70,200,255', INK = '242,239,232'
+let seed = 1
+// 动画时间：U 从 0 到 1 为一个循环，WW = U × 2π；所有运动都是整数倍周期，首尾无缝
+let U = 0, WW = 0
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+
+// ---------- 通用绘制 ----------
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r) }
+function background(bx = 0.72, by = 0.3, warm = 0.32) {
+  ctx.globalCompositeOperation = 'source-over'
+  const g = ctx.createRadialGradient(W * bx, H * by, 0, W * 0.5, H * 0.5, W * 0.9)
+  g.addColorStop(0, '#1d4359'); g.addColorStop(0.45, '#0e2a3a'); g.addColorStop(1, '#06131b')
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+  const b = ctx.createRadialGradient(W * bx, H * by, 0, W * bx, H * by, W * 0.5)
+  b.addColorStop(0, `rgba(${ORANGE},${warm})`); b.addColorStop(1, `rgba(${ORANGE},0)`)
+  ctx.fillStyle = b; ctx.fillRect(0, 0, W, H)
+}
+function vignette() {
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, W * 0.72)
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(2,8,12,0.6)')
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H)
+}
+function stars(n, area = [0, 0, W, H], a = 0.5) {
+  for (let i = 0; i < n; i++) {
+    const x = area[0] + rnd() * area[2], y = area[1] + rnd() * area[3], r = rnd() * 1.8 + 0.4
+    const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(WW * (1 + (i % 3)) + i * 1.3))
+    ctx.fillStyle = rnd() < 0.6 ? `rgba(255,190,140,${a * rnd() * tw})` : `rgba(190,225,240,${a * rnd() * tw})`
+    ctx.beginPath(); ctx.arc(x + Math.cos(WW + i) * 4, y + Math.sin(WW * (1 + (i % 2)) + i) * 6, r, 0, TAU); ctx.fill()
+  }
+}
+function plexus(n, cx, cy, rx, ry, dist, alpha, color = '160,210,228') {
+  const p = Array.from({ length: n }, () => {
+    const a = rnd() * TAU, r = Math.sqrt(rnd())
+    const ph = rnd() * TAU
+    return [cx + Math.cos(a) * rx * r + Math.sin(WW + ph) * 9, cy + Math.sin(a) * ry * r + Math.cos(WW + ph) * 7]
+  })
+  ctx.lineWidth = 1.2
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const d = Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1])
+    if (d < dist) { ctx.strokeStyle = `rgba(${color},${(1 - d / dist) * alpha})`; ctx.beginPath(); ctx.moveTo(...p[i]); ctx.lineTo(...p[j]); ctx.stroke() }
+  }
+  for (const q of p) { ctx.fillStyle = `rgba(230,242,247,${alpha * 1.6})`; ctx.beginPath(); ctx.arc(q[0], q[1], 2, 0, TAU); ctx.fill() }
+  return p
+}
+// 玻璃面板
+function glass(x, y, w, h, r = 28, tint = 0.07, shadow = true) {
+  ctx.save()
+  if (shadow) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 30 }
+  rr(x, y, w, h, r)
+  const g = ctx.createLinearGradient(x, y, x + w * 0.4, y + h)
+  g.addColorStop(0, `rgba(255,255,255,${tint + 0.05})`); g.addColorStop(1, `rgba(255,255,255,${tint * 0.4})`)
+  ctx.fillStyle = 'rgba(12,36,50,0.72)'; ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.fillStyle = g; ctx.fill()
+  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.stroke()
+  // 顶部高光
+  ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, r); ctx.clip()
+  const hl = ctx.createLinearGradient(0, y, 0, y + 60)
+  hl.addColorStop(0, 'rgba(255,255,255,0.10)'); hl.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = hl; ctx.fillRect(x, y, w, 60)
+  ctx.restore()
+}
+// 发光线：宽淡 + 中等 + 亮芯
+function glowStroke(drawPath, color = ORANGE, width = 4, alpha = 1, pulse = { len: 170, period: 2600, cycles: 1 }) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  for (const [m, a] of [[9, 0.06], [4, 0.16], [1.8, 0.5], [1, 1]]) {
+    ctx.strokeStyle = m === 1 ? `rgba(255,236,214,${alpha})` : `rgba(${color},${a * alpha})`
+    ctx.lineWidth = width * m; drawPath(); ctx.stroke()
+  }
+  // 沿路径流动的一段高光
+  if (pulse) {
+    ctx.setLineDash([pulse.len, pulse.period - pulse.len])
+    ctx.lineDashOffset = -U * pulse.period * pulse.cycles
+    for (const [m, a, col] of [[7, 0.18, color], [2.6, 0.7, color], [1.2, 1, '255,250,240']]) {
+      ctx.strokeStyle = `rgba(${col},${a * alpha})`; ctx.lineWidth = width * m; drawPath(); ctx.stroke()
+    }
+    ctx.setLineDash([])
+  }
+  ctx.restore()
+}
+function glowDot(x, y, r, color = ORANGE, a = 1) {
+  r *= 1 + 0.14 * Math.sin(WW * 2 + x * 0.013 + y * 0.007)
+  if (r <= 0) return
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+  g.addColorStop(0, `rgba(255,246,232,${a})`); g.addColorStop(0.18, `rgba(${color},${0.8 * a})`); g.addColorStop(1, `rgba(${color},0)`)
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.restore()
+}
+function text(t, x, y, { size = 36, weight = 500, color = `rgba(${INK},0.92)`, font = CN, align = 'left', base = 'alphabetic', ls = 0 } = {}) {
+  ctx.font = `${weight} ${size}px ${font}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = base
+  if (ls) ctx.letterSpacing = ls + 'px'; else ctx.letterSpacing = '0px'
+  ctx.fillText(t, x, y)
+}
+function chip(t, x, y, { color = ORANGE, size = 28, pad = 18, fill = 0.12 } = {}) {
+  ctx.font = `600 ${size}px ${CN}`; ctx.letterSpacing = '0px'
+  const w = ctx.measureText(t).width + pad * 2, h = size + 22
+  rr(x, y, w, h, h / 2); ctx.fillStyle = `rgba(${color},${fill})`; ctx.fill()
+  ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(${color},0.6)`; ctx.stroke()
+  text(t, x + pad, y + h / 2 + 1, { size, weight: 600, color: `rgb(${color === ORANGE ? '255,176,122' : color})`, base: 'middle' })
+  return w
+}
+function imageCover(img, x, y, w, h, r = 18, focus = [0.5, 0.5]) {
+  ctx.save(); rr(x, y, w, h, r); ctx.clip()
+  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight)
+  const iw = img.naturalWidth * s, ih = img.naturalHeight * s
+  ctx.drawImage(img, x - (iw - w) * focus[0], y - (ih - h) * focus[1], iw, ih)
+  ctx.restore()
+}
+
+// ---------- A. AIGC 全链路 ----------
+function sceneAIGC() {
+  seed = 11; background(0.62, 0.4, 0.28); stars(140)
+  plexus(40, 1600, 180, 300, 140, 170, 0.18)
+  const panels = [
+    { x: 120, y: 350, w: 380, h: 470, label: '文案' },
+    { x: 560, y: 280, w: 380, h: 470, label: '图像' },
+    { x: 1000, y: 350, w: 380, h: 470, label: '视频' },
+    { x: 1440, y: 280, w: 360, h: 470, label: '配乐' },
+  ]
+  // 连接光路（在面板后）
+  const pts = panels.map((p) => [p.x + p.w / 2, p.y + p.h / 2])
+  const path = () => {
+    ctx.beginPath(); ctx.moveTo(40, 620)
+    ctx.bezierCurveTo(200, 900, 380, 880, pts[0][0] + 120, pts[0][1] + 160)
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]
+      ctx.bezierCurveTo(x0 + 220, y0 + (i % 2 ? -260 : 260), x1 - 220, y1 + (i % 2 ? 260 : -260), x1, y1)
+    }
+    ctx.bezierCurveTo(pts[3][0] + 200, pts[3][1] - 200, 1880, 120, 1960, 160)
+  }
+  glowStroke(path, ORANGE, 3.2, 0.9)
+
+  panels.forEach((p, i) => {
+    glass(p.x, p.y, p.w, p.h, 30)
+    const ix = p.x + 28, iw = p.w - 56
+    if (i === 0) {
+      ;['Gemini', 'DeepSeek', '豆包'].reduce((x, t) => x + chip(t, x, p.y + 30, { size: 22, pad: 14, color: CYAN }) + 10, ix)
+      const lines = ['一只背着书包的小猫', '夜市街头，暖色灯串', '老板递来一袋小鱼干', '电影感，浅景深，35mm']
+      lines.forEach((l, k) => text(l, ix, p.y + 150 + k * 62, { size: 30, weight: k === 0 ? 700 : 400, color: k === 0 ? `rgba(${INK},0.95)` : `rgba(${INK},0.62)` }))
+      ctx.font = `400 30px ${CN}`; const cw = ctx.measureText(lines[3]).width
+      if (Math.floor(U * 8) % 2 === 0) { ctx.fillStyle = `rgba(${ORANGE},1)`; ctx.fillRect(ix + cw + 6, p.y + 150 + 3 * 62 - 28, 3, 36) }
+      for (let k = 0; k < 3; k++) { rr(ix, p.y + 370 + k * 26, iw * (0.9 - k * 0.22), 10, 5); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill() }
+    }
+    if (i === 1) {
+      imageCover(document.getElementById('cat'), ix, p.y + 28, iw, 330, 18, [0.5, 0.42])
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'
+      rr(ix, p.y + 28, iw, 330, 18); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${ORANGE},0.5)`; ctx.stroke(); ctx.restore()
+      chip('Nano Banana', ix, p.y + 382, { size: 22, pad: 14 }); chip('Flux 2', ix + 196, p.y + 382, { size: 22, pad: 14 })
+    }
+    if (i === 2) {
+      // 胶片条
+      const fx = ix, fy = p.y + 30, fw = iw, fh = 340
+      rr(fx, fy, fw, fh, 14); ctx.fillStyle = '#05121a'; ctx.fill()
+      for (let k = 0; k < 10; k++) {
+        rr(fx + 10, fy + 14 + k * 33, 14, 18, 3); ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fill()
+        rr(fx + fw - 24, fy + 14 + k * 33, 14, 18, 3); ctx.fill()
+      }
+      const imgs = ['vlog', 'axe', 'cat']
+      imgs.forEach((id, k) => imageCover(document.getElementById(id), fx + 36, fy + 12 + k * 108, fw - 72, 98, 8, [0.5 + 0.35 * Math.sin(WW + k * 2), id === 'cat' ? 0.4 : 0.45]))
+      // 当前帧高亮 + 播放头逐格下移
+      const cur = Math.floor(U * 3) % 3, ly = fy + 12 + cur * 108
+      rr(fx + 36, ly, fw - 72, 98, 8); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(${ORANGE},0.95)`; ctx.stroke()
+      const py = ly + ((U * 3) % 1) * 98
+      glowStroke(() => { ctx.beginPath(); ctx.moveTo(fx + 36, py); ctx.lineTo(fx + fw - 36, py) }, ORANGE, 1.6, 0.8, false)
+      chip('可灵', ix, p.y + 382, { size: 22, pad: 14 }); chip('即梦', ix + 94, p.y + 382, { size: 22, pad: 14 }); chip('Seedance', ix + 188, p.y + 382, { size: 22, pad: 14 })
+    }
+    if (i === 3) {
+      // 波形
+      const cx = ix, cy = p.y + 200, n = 34, bw = iw / n
+      for (let k = 0; k < n; k++) {
+        const amp = (Math.sin(k * 0.55 + WW * 2) * 0.5 + 0.5) * (0.35 + 0.65 * Math.abs(Math.sin(k * 1.7 + 1 + WW * 3))) * 150 + 12
+        const g = ctx.createLinearGradient(0, cy - amp, 0, cy + amp)
+        g.addColorStop(0, 'rgba(255,190,130,0.95)'); g.addColorStop(1, `rgba(${ORANGE},0.55)`)
+        rr(cx + k * bw + 2, cy - amp, bw - 5, amp * 2, 3); ctx.fillStyle = g; ctx.fill()
+      }
+      glowDot(cx + iw * U, cy, 60, ORANGE, 0.6)
+      text('0:' + String(Math.floor(U * 24)).padStart(2, '0'), ix, p.y + 400, { size: 22, font: MONO, color: `rgba(${INK},0.5)` })
+      text('0:24', ix + iw, p.y + 400, { size: 22, font: MONO, color: `rgba(${INK},0.5)`, align: 'right' })
+      rr(ix, p.y + 340, iw, 6, 3); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill()
+      rr(ix, p.y + 340, Math.max(6, iw * U), 6, 3); ctx.fillStyle = `rgba(${ORANGE},1)`; ctx.fill()
+      glowDot(ix + iw * U, p.y + 343, 26)
+    }
+    text(p.label, p.x + 6, p.y + p.h + 64, { size: 34, weight: 700, color: `rgba(${INK},0.88)` })
+  })
+  pts.forEach(([x, y]) => glowDot(x, y + (y < 500 ? -235 : -235), 0, ORANGE, 0))
+  vignette()
+}
+
+// ---------- B. 信息流投放 ----------
+function sceneFeed() {
+  seed = 23; background(0.7, 0.35, 0.34); stars(120)
+  // 增长曲线 + 面积
+  const cx0 = 700, cy0 = 900, cx1 = 1860, cy1 = 160
+  const curve = (t) => [cx0 + (cx1 - cx0) * t, cy0 - (cy0 - cy1) * (Math.pow(t, 2.1) * 0.85 + t * 0.15) + Math.sin(t * 18) * 14 * (1 - t)]
+  ctx.beginPath(); ctx.moveTo(cx0, H)
+  for (let t = 0; t <= 1.0001; t += 0.01) ctx.lineTo(...curve(t))
+  ctx.lineTo(cx1, H); ctx.closePath()
+  const ag = ctx.createLinearGradient(0, cy1, 0, H); ag.addColorStop(0, `rgba(${ORANGE},0.28)`); ag.addColorStop(1, `rgba(${ORANGE},0)`)
+  ctx.fillStyle = ag; ctx.fill()
+  for (let k = 1; k < 6; k++) { ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(620, 160 + k * 150); ctx.lineTo(W, 160 + k * 150); ctx.stroke() }
+  glowStroke(() => { ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.01) { const [x, y] = curve(t); t ? ctx.lineTo(x, y) : ctx.moveTo(x, y) } }, ORANGE, 3.5)
+  ;[0.45, 0.72, 1].forEach((t) => { const [x, y] = curve(t); glowDot(x, y, t === 1 ? 70 : 40) })
+
+  // 手机
+  const px = 230, py = 170, pw = 480, ph = 862
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 80; ctx.shadowOffsetY = 40
+  rr(px, py, pw, ph, 70); ctx.fillStyle = '#0a1820'; ctx.fill(); ctx.restore()
+  rr(px, py, pw, ph, 70); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.stroke()
+  const sx = px + 18, sy = py + 18, sw = pw - 36, sh = ph - 36
+  ctx.save(); rr(sx, sy, sw, sh, 54); ctx.clip()
+  imageCover(document.getElementById('vlog'), sx, sy, sw, sh, 0, [0.35 + 0.06 * Math.sin(WW), 0.5])
+  const sg = ctx.createLinearGradient(0, sy, 0, sy + sh)
+  sg.addColorStop(0, 'rgba(6,19,27,0.55)'); sg.addColorStop(0.35, 'rgba(6,19,27,0)'); sg.addColorStop(0.6, 'rgba(6,19,27,0.1)'); sg.addColorStop(1, 'rgba(6,19,27,0.92)')
+  ctx.fillStyle = sg; ctx.fillRect(sx, sy, sw, sh)
+  // 黄金 3 秒计时环
+  const rx = sx + sw - 92, ry = sy + 120
+  ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.arc(rx, ry, 50, 0, TAU); ctx.stroke()
+  const ring = (U * 2) % 1
+  glowStroke(() => { ctx.beginPath(); ctx.arc(rx, ry, 50, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.02, ring)) }, ORANGE, 4.5, 1, false)
+  text(Math.max(1, Math.ceil(3 - ring * 3)) + 's', rx, ry + 2, { size: 40, weight: 800, font: EN, align: 'center', base: 'middle', color: '#fff' })
+  // 字幕标题
+  text('前 3 秒，', sx + 40, sy + sh - 250, { size: 50, weight: 900, color: '#fff' })
+  text('决定用户划不划走', sx + 40, sy + sh - 185, { size: 50, weight: 900, color: '#ffb07a' })
+  // 时间线
+  rr(sx + 40, sy + sh - 110, sw - 80, 10, 5); ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fill()
+  rr(sx + 40, sy + sh - 110, (sw - 80) * 0.2, 10, 5); ctx.fillStyle = `rgba(${ORANGE},1)`; ctx.fill()
+  rr(sx + 40, sy + sh - 110, Math.max(10, (sw - 80) * U), 10, 5); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill()
+  glowDot(sx + 40 + (sw - 80) * U, sy + sh - 105, 30)
+  ;['0s', '3s', '15s'].forEach((t, k) => text(t, sx + 40 + [0, (sw - 80) * 0.2, sw - 80][k], sy + sh - 60, { size: 24, font: MONO, color: 'rgba(255,255,255,0.6)', align: k === 2 ? 'right' : 'center' }))
+  ctx.restore()
+  rr(px + pw / 2 - 70, py + 34, 140, 34, 17); ctx.fillStyle = '#04090c'; ctx.fill()
+
+  // 数据卡
+  const card = (x, y, num, label, sub) => {
+    y += Math.sin(WW + x * 0.01) * 12
+    glass(x, y, 470, 230, 30, 0.08)
+    text(num, x + 40, y + 120, { size: 104, weight: 800, font: EN, color: '#ff8a45' })
+    text(label, x + 40, y + 180, { size: 34, weight: 700 })
+    text(sub, x + 430, y + 62, { size: 24, color: `rgba(${INK},0.55)`, align: 'right' })
+  }
+  card(820, 210, '1500+', '单条素材出单', '千川')
+  card(1100, 560, '700+', '单条素材出单', 'ADQ')
+  vignette()
+}
+
+// ---------- C. ComfyUI ----------
+function sceneComfy() {
+  seed = 37
+  ctx.fillStyle = '#0a1c26'; ctx.fillRect(0, 0, W, H)
+  const bg = ctx.createRadialGradient(W * 0.75, H * 0.45, 0, W * 0.75, H * 0.45, W * 0.6)
+  bg.addColorStop(0, 'rgba(255,122,47,0.16)'); bg.addColorStop(1, 'rgba(255,122,47,0)')
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H)
+  // 点阵画布
+  for (let x = 20; x < W; x += 40) for (let y = 20; y < H; y += 40) { ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(x, y, 2, 2) }
+  const COL = { MODEL: '179,157,219', CLIP: '255,213,0', LATENT: '255,156,249', IMAGE: '100,181,246', COND: '255,169,49' }
+  const node = (x, y, w, title, rows, accent) => {
+    const h = 74 + rows.length * 52
+    glass(x, y, w, h, 18, 0.05)
+    ctx.save(); rr(x, y, w, 62, [18, 18, 0, 0]); ctx.fillStyle = `rgba(${accent},0.16)`; ctx.fill(); ctx.restore()
+    ctx.fillStyle = `rgba(${accent},1)`; ctx.beginPath(); ctx.arc(x + 30, y + 31, 8, 0, TAU); ctx.fill()
+    text(title, x + 50, y + 42, { size: 28, weight: 700, font: EN })
+    rows.forEach((r, k) => {
+      const ry = y + 74 + k * 52 + 22
+      text(r[0], x + 30, ry + 9, { size: 24, color: `rgba(${INK},0.6)`, font: EN })
+      if (r[1]) { rr(x + w * 0.45, ry - 18, w * 0.55 - 30, 38, 10); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill(); text(r[1], x + w - 44, ry + 9, { size: 24, color: `rgba(${INK},0.9)`, font: EN, align: 'right' }) }
+    })
+    return { x, y, w, h }
+  }
+  const port = (x, y, col) => { ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); ctx.strokeStyle = '#0a1c26'; ctx.lineWidth = 3; ctx.stroke() }
+  const wire = (x0, y0, x1, y1, col) => {
+    const d = Math.max(80, (x1 - x0) * 0.5)
+    glowStroke(() => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0 + d, y0, x1 - d, y1, x1, y1) }, col, 2.6, 0.8, { len: 70, period: 700, cycles: 2 })
+    port(x0, y0, col); port(x1, y1, col)
+  }
+  const n1 = node(60, 200, 400, 'Load Checkpoint', [['ckpt', 'flux2-dev'], ['vae', 'auto']], COL.MODEL)
+  const n2 = node(60, 480, 400, 'LoRA Loader', [['lora', '品牌风格 v3'], ['strength', '0.85']], COL.CLIP)
+  const n5 = node(60, 760, 400, 'Prompt', [['text', '夜景 · 胶片 · 暖调']], COL.COND)
+  const n3 = node(560, 440, 400, 'KSampler', [['seed', 'batch × 9'], ['steps', '28'], ['cfg', '3.5']], COL.LATENT)
+  // 采样进度条
+  const prog = (U * 3) % 1
+  rr(n3.x + 30, n3.y + n3.h - 22, n3.w - 60, 8, 4); ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fill()
+  rr(n3.x + 30, n3.y + n3.h - 22, Math.max(8, (n3.w - 60) * prog), 8, 4); ctx.fillStyle = `rgb(${COL.LATENT})`; ctx.fill()
+  wire(n1.x + n1.w, n1.y + 100, n3.x, n3.y + 100, COL.MODEL)
+  wire(n2.x + n2.w, n2.y + 100, n3.x, n3.y + 152, COL.CLIP)
+  wire(n5.x + n5.w, n5.y + 100, n3.x, n3.y + 204, COL.COND)
+  // 批量输出网格（统一风格的 9 张图）
+  const gx = 1080, gy = 150, cell = 240, gap = 22
+  glass(gx - 30, gy - 30, cell * 3 + gap * 2 + 60, cell * 3 + gap * 2 + 110, 28, 0.06)
+  text('Save Image', gx, gy + cell * 3 + gap * 2 + 58, { size: 28, weight: 700, font: EN })
+  text('9 / 9', gx + cell * 3 + gap * 2, gy + cell * 3 + gap * 2 + 58, { size: 26, font: MONO, color: '#ffb07a', align: 'right' })
+  wire(n3.x + n3.w, n3.y + 100, gx - 30, n3.y + 100, COL.IMAGE)
+  for (let i = 0; i < 9; i++) {
+    const x = gx + (i % 3) * (cell + gap), y = gy + Math.floor(i / 3) * (cell + gap)
+    ctx.save(); rr(x, y, cell, cell, 14); ctx.clip()
+    // 同一套风格：日落山景，色相和构图有变化
+    const hue = [18, 28, 10, 200, 340, 24, 190, 14, 30][i], sunY = 0.3 + (i % 4) * 0.08, sunX = 0.3 + ((i * 37) % 50) / 100
+    const sky = ctx.createLinearGradient(0, y, 0, y + cell)
+    sky.addColorStop(0, `hsl(${hue + 200},45%,${16 + (i % 3) * 3}%)`); sky.addColorStop(0.55, `hsl(${hue},80%,58%)`); sky.addColorStop(1, `hsl(${hue + 10},70%,30%)`)
+    ctx.fillStyle = sky; ctx.fillRect(x, y, cell, cell)
+    const sg = ctx.createRadialGradient(x + cell * sunX, y + cell * sunY, 0, x + cell * sunX, y + cell * sunY, cell * 0.45)
+    sg.addColorStop(0, 'rgba(255,245,220,1)'); sg.addColorStop(0.12, 'rgba(255,220,170,0.9)'); sg.addColorStop(1, 'rgba(255,200,150,0)')
+    ctx.fillStyle = sg; ctx.fillRect(x, y, cell, cell)
+    for (let L = 0; L < 3; L++) {
+      ctx.beginPath(); ctx.moveTo(x, y + cell)
+      const base = y + cell * (0.58 + L * 0.13)
+      for (let k = 0; k <= 12; k++) ctx.lineTo(x + (cell * k) / 12, base - Math.abs(Math.sin(k * 0.9 + i + L * 2)) * cell * (0.16 - L * 0.03))
+      ctx.lineTo(x + cell, y + cell); ctx.closePath()
+      ctx.fillStyle = `hsla(${hue + 200},40%,${12 - L * 3}%,${0.75 + L * 0.1})`; ctx.fill()
+    }
+    // 逐张出图：一道扫描光从上往下扫过
+    const local = (U - i / 11 + 1) % 1
+    if (local < 0.16) {
+      const k = local / 0.16, sy2 = y + cell * k
+      const sg2 = ctx.createLinearGradient(0, sy2 - 60, 0, sy2)
+      sg2.addColorStop(0, 'rgba(255,200,150,0)'); sg2.addColorStop(1, 'rgba(255,220,190,0.55)')
+      ctx.fillStyle = sg2; ctx.fillRect(x, sy2 - 60, cell, 60)
+      ctx.fillStyle = 'rgba(255,245,230,0.95)'; ctx.fillRect(x, sy2 - 2, cell, 3)
+      ctx.fillStyle = `rgba(6,19,27,${0.55 * (1 - k)})`; ctx.fillRect(x, sy2, cell, cell - (sy2 - y))
+    }
+    ctx.restore()
+    const on = local < 0.16
+    rr(x, y, cell, cell, 14); ctx.lineWidth = on ? 3 : 1.5; ctx.strokeStyle = on ? 'rgba(255,122,47,0.9)' : 'rgba(255,255,255,0.14)'; ctx.stroke()
+  }
+  vignette()
+}
+
+// ---------- D. Docker + HeyGem 数字人 ----------
+function sceneHuman() {
+  seed = 53; background(0.7, 0.45, 0.3); stars(100)
+  // 终端
+  const tx = 90, ty = 200, tw = 820, th = 640
+  glass(tx, ty, tw, th, 26, 0.05)
+  ;['255,95,87', '255,189,46', '40,200,64'].forEach((col, k) => { ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(tx + 40 + k * 34, ty + 38, 10, 0, TAU); ctx.fill() })
+  text('~/heygem — zsh', tx + tw / 2, ty + 47, { size: 24, font: MONO, color: `rgba(${INK},0.5)`, align: 'center' })
+  ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(tx, ty + 76, tw, 1.5)
+  const L = [
+    ['$ ', 'docker compose up -d', '#ffb07a'],
+    ['✔ ', 'Container heygem-tts      Started', 'rgba(140,230,170,0.95)'],
+    ['✔ ', 'Container heygem-gen      Started', 'rgba(140,230,170,0.95)'],
+    ['$ ', 'python batch.py --input 口播稿/', '#ffb07a'],
+    ['  ', '合成音频  72 / 72', `rgba(${INK},0.75)`],
+    ['  ', '生成视频  72 / 72', `rgba(${INK},0.75)`],
+  ]
+  L.forEach(([p, t, col], k) => { text(p, tx + 44, ty + 150 + k * 66, { size: 30, font: MONO, color: '#ff8a45' }); text(t, tx + 44 + 54, ty + 150 + k * 66, { size: 30, font: MONO, color: col }) })
+  if (Math.floor(U * 8) % 2 === 0) { ctx.fillStyle = '#ffb07a'; ctx.fillRect(tx + 44, ty + 150 + 6 * 66 - 26, 16, 32) }
+  rr(tx + 44, ty + 560, tw - 88, 14, 7); ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fill()
+  const pg = ctx.createLinearGradient(tx + 44, 0, tx + tw - 44, 0); pg.addColorStop(0, '#ff7a2f'); pg.addColorStop(1, '#ffb07a')
+  rr(tx + 44, ty + 560, tw - 88, 14, 7); ctx.fillStyle = pg; ctx.fill()
+  // 进度条上流动的高光
+  ctx.save(); rr(tx + 44, ty + 560, tw - 88, 14, 7); ctx.clip()
+  const shx = tx + 44 + (tw - 88) * ((U * 2) % 1)
+  const sh = ctx.createLinearGradient(shx - 120, 0, shx + 120, 0)
+  sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, 'rgba(255,250,240,0.9)'); sh.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = sh; ctx.fillRect(shx - 120, ty + 556, 240, 22); ctx.restore()
+  glowDot(tx + tw - 44, ty + 567, 40)
+  text('本地 GPU', tx + 44, ty + 612, { size: 24, color: `rgba(${INK},0.5)` })
+  text('100%', tx + tw - 44, ty + 612, { size: 24, font: MONO, color: '#ffb07a', align: 'right' })
+
+  // 线框数字人头像（Plexus）
+  const cx = 1420, cy = 470, s = 1.0
+  const pts = []
+  const add = (x, y, hot = false) => { const k = pts.length; pts.push([cx + x * s + Math.sin(WW + k * 0.7) * 2.5, cy + y * s + Math.cos(WW * 2 + k) * 2, hot]) }
+  const talk = 0.45 + 0.55 * Math.abs(Math.sin(WW * 5)) * (0.6 + 0.4 * Math.abs(Math.sin(WW * 3 + 1)))
+  // 脸部轮廓
+  for (let a = 0; a < TAU; a += TAU / 46) {
+    const r = 1 + 0.06 * Math.cos(2 * a)
+    const y = Math.sin(a) * 300 * r, x = Math.cos(a) * 225 * r * (Math.sin(a) > 0 ? 1 - Math.sin(a) * 0.32 : 1)
+    add(x, y - 10)
+  }
+  // 眼、鼻、嘴
+  for (const ex of [-88, 88]) for (let a = 0; a < TAU; a += TAU / 10) add(ex + Math.cos(a) * 44, -30 + Math.sin(a) * 16)
+  for (let k = 0; k < 6; k++) add(Math.sin(k) * 6, -10 + k * 22)
+  add(-26, 128); add(26, 128)
+  const mouth = []
+  for (let a = 0; a < TAU; a += TAU / 14) { add(Math.cos(a) * 62, 190 + Math.sin(a) * (a < Math.PI ? 34 * talk : 12), true); mouth.push(pts.length - 1) }
+  // 内部随机点
+  for (let i = 0; i < 70; i++) { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 0.9; add(Math.cos(a) * 200 * r, Math.sin(a) * 270 * r - 10) }
+  // 脖子和肩
+  for (let k = 0; k < 6; k++) { add(-80, 300 + k * 30); add(80, 300 + k * 30) }
+  for (let k = 0; k <= 16; k++) { const t = k / 16; add(-420 + t * 840, 520 - Math.sin(t * Math.PI) * 120) }
+  ctx.lineWidth = 1.3
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const d = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1])
+    if (d < 92) {
+      const hot = pts[i][2] || pts[j][2]
+      ctx.strokeStyle = hot ? `rgba(${ORANGE},${(1 - d / 92) * 0.9})` : `rgba(160,210,228,${(1 - d / 92) * 0.5})`
+      ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke()
+    }
+  }
+  for (const [x, y, hot] of pts) { ctx.fillStyle = hot ? '#ffd2b0' : 'rgba(225,240,245,0.85)'; ctx.beginPath(); ctx.arc(x, y, hot ? 3.4 : 2.4, 0, TAU); ctx.fill() }
+  glowDot(cx, cy + 190, 110 + 50 * talk, ORANGE, 0.55)
+  // 声波：从嘴部向外扩散
+  for (let k = 0; k < 4; k++) {
+    const f = (k / 4 + U * 2) % 1
+    glowStroke(() => { ctx.beginPath(); ctx.arc(cx + 40, cy + 190, 90 + f * 300, -0.5, 0.5) }, ORANGE, 2, Math.sin(f * Math.PI) * 0.9, false)
+  }
+  // 音频波形条
+  const wx = 1100, wy = 960
+  for (let k = 0; k < 48; k++) {
+    const amp = (0.3 + 0.7 * Math.abs(Math.sin(k * 0.7 + WW * 2) * Math.cos(k * 0.23 - WW))) * 46 + 4
+    rr(wx + k * 14, wy - amp, 8, amp * 2, 4); ctx.fillStyle = k < Math.floor(U * 48) ? `rgba(${ORANGE},0.9)` : 'rgba(255,255,255,0.2)'; ctx.fill()
+  }
+  vignette()
+}
+
+// ---------- E. IP 账号孵化 ----------
+function sceneIP() {
+  seed = 71; background(0.72, 0.28, 0.3); stars(130)
+  // 增长曲线与里程碑
+  const curve = (t) => [120 + t * 1720, 960 - (Math.pow(t, 1.8) * 760)]
+  ctx.beginPath(); ctx.moveTo(120, H); for (let t = 0; t <= 1.0001; t += 0.01) ctx.lineTo(...curve(t)); ctx.lineTo(1840, H); ctx.closePath()
+  const ag = ctx.createLinearGradient(0, 200, 0, H); ag.addColorStop(0, `rgba(${ORANGE},0.22)`); ag.addColorStop(1, `rgba(${ORANGE},0)`)
+  ctx.fillStyle = ag; ctx.fill()
+  glowStroke(() => { ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.01) { const [x, y] = curve(t); t ? ctx.lineTo(x, y) : ctx.moveTo(x, y) } }, ORANGE, 3)
+  ;[[0.3, '1w'], [0.62, '5w'], [0.97, '10w+']].forEach(([t, l]) => {
+    const [x, y] = curve(t); glowDot(x, y, 46)
+    ctx.setLineDash([4, 8]); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y + 20); ctx.lineTo(x, H); ctx.stroke(); ctx.setLineDash([])
+    text(l, x, H - 40, { size: 30, font: EN, weight: 700, color: '#ffb07a', align: 'center' })
+  })
+  // 账号卡片（扇形排布）
+  const card = (x, y, rot, ch, name, track, fans, hue, big) => {
+    const ph = x * 0.004
+    ctx.save(); ctx.translate(x, y + Math.sin(WW + ph) * 14); ctx.rotate(rot + Math.sin(WW + ph + 1) * 0.012)
+    const w = big ? 520 : 470, h = big ? 300 : 270
+    glass(-w / 2, -h / 2, w, h, 30, 0.08)
+    const ax = -w / 2 + 50, ay = -h / 2 + 50, ar = big ? 58 : 52
+    const ag2 = ctx.createLinearGradient(ax, ay, ax + ar * 2, ay + ar * 2)
+    ag2.addColorStop(0, `hsl(${hue},70%,62%)`); ag2.addColorStop(1, `hsl(${hue + 30},60%,32%)`)
+    ctx.fillStyle = ag2; ctx.beginPath(); ctx.arc(ax + ar, ay + ar, ar, 0, TAU); ctx.fill()
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.stroke()
+    text(ch, ax + ar, ay + ar + 2, { size: ar, weight: 700, color: '#fff', align: 'center', base: 'middle', font: '"Noto Serif CJK SC", serif' })
+    text(name, ax + ar * 2 + 28, ay + 48, { size: big ? 44 : 40, weight: 800 })
+    chip(track, ax + ar * 2 + 28, ay + 66, { size: 22, pad: 14, color: CYAN })
+    text(fans, -w / 2 + 50, h / 2 - 50, { size: big ? 96 : 84, weight: 800, font: EN, color: '#ff8a45' })
+    text('粉丝', -w / 2 + 50 + ctx.measureText(fans).width + 16, h / 2 - 54, { size: 30, color: `rgba(${INK},0.6)` })
+    ctx.restore()
+  }
+  card(540, 470, -0.07, '艳', '艳阳', '情感', '2w+', 340, false)
+  card(1420, 380, 0.06, '柒', '柒姐', '情感', '8w+', 10, false)
+  card(960, 560, 0, '费', '费勇', '国学', '10w+', 32, true)
+  vignette()
+}
+
+// ---------- F. AE 粒子与光效 ----------
+function sceneAE() {
+  seed = 97
+  ctx.fillStyle = '#050f15'; ctx.fillRect(0, 0, W, H)
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.42, W * 0.6)
+  bg.addColorStop(0, '#173a4e'); bg.addColorStop(0.6, '#0a1f2b'); bg.addColorStop(1, '#040b10')
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H)
+  plexus(55, 260, 230, 260, 170, 150, 0.28)
+  plexus(45, 1700, 820, 230, 160, 150, 0.22)
+  // 粒子爆发（Particular）
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'
+  for (let i = 0; i < 900; i++) {
+    const a = rnd() * TAU, f0 = rnd(), sp = 1 + Math.floor(rnd() * 2)
+    const f = (f0 + U * sp) % 1, d = Math.pow(f, 0.75) * 760
+    const x = 960 + Math.cos(a) * d * 1.35, y = 430 + Math.sin(a) * d * 0.62
+    const r = (1 - d / 760) * 2.6 + 0.4, al = Math.sin(f * Math.PI) * (1 - f * 0.5) * 0.95 * rnd()
+    ctx.fillStyle = rnd() < 0.75 ? `rgba(255,${150 + rnd() * 80},${80 + rnd() * 60},${al})` : `rgba(${CYAN},${al * 0.8})`
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill()
+    if (rnd() < 0.08) { ctx.strokeStyle = `rgba(255,180,120,${al * 0.6})`; ctx.lineWidth = r * 0.8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(a) * 40, y - Math.sin(a) * 18); ctx.stroke() }
+  }
+  ctx.restore()
+  glowDot(960, 430, 420, ORANGE, 0.35)
+  // 三维挤出文字
+  const word = 'MOTION', fs = 250
+  ctx.font = `900 ${fs}px "Archivo Black", "DM Sans", sans-serif`; ctx.letterSpacing = '6px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  for (let k = 26; k > 0; k--) { ctx.fillStyle = `rgb(${8 + k * 0.6},${26 + k * 0.8},${36 + k})`; ctx.fillText(word, 960 + k * 1.1, 440 + k * 1.6) }
+  const fg = ctx.createLinearGradient(0, 330, 0, 560); fg.addColorStop(0, '#f6efe6'); fg.addColorStop(0.55, '#c9d6dc'); fg.addColorStop(1, '#6f8794')
+  ctx.fillStyle = fg; ctx.fillText(word, 960, 440)
+  // Saber 描边：整体淡光 + 几段高亮光
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round'
+  for (const [w, a] of [[22, 0.05], [10, 0.12], [4, 0.35]]) { ctx.lineWidth = w; ctx.strokeStyle = `rgba(${ORANGE},${a})`; ctx.strokeText(word, 960, 440) }
+  ctx.setLineDash([260, 520]); ctx.lineDashOffset = 120 - U * 780 * 2
+  for (const [w, a, col] of [[16, 0.25, ORANGE], [6, 0.7, ORANGE], [2.2, 1, '255,240,222']]) { ctx.lineWidth = w; ctx.strokeStyle = `rgba(${col},${a})`; ctx.strokeText(word, 960, 440) }
+  ctx.restore(); ctx.setLineDash([])
+  // 横向光晕条（镜头光）
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'
+  const lf = ctx.createLinearGradient(260, 0, 1660, 0)
+  lf.addColorStop(0, 'rgba(70,200,255,0)'); lf.addColorStop(0.5, 'rgba(160,225,255,0.55)'); lf.addColorStop(1, 'rgba(70,200,255,0)')
+  ctx.fillStyle = lf; ctx.fillRect(260, 572, 1400, 3)
+  ctx.restore()
+  glowDot(260 + 1400 * U, 573, 90, CYAN, 0.75 * Math.sin(U * Math.PI))
+  // AE 时间线
+  const tx = 150, ty = 760, tw = 1620, th = 260
+  glass(tx, ty, tw, th, 22, 0.05)
+  const layers = [['Particular', ORANGE, 0.08, 0.72], ['Saber', '255,176,122', 0.18, 0.9], ['Plexus', CYAN, 0.02, 0.6], ['Element 3D', '182,240,201', 0.3, 0.98]]
+  const lx = tx + 300, lw = tw - 340
+  ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(lx - 20, ty + 20, 1.5, th - 40)
+  layers.forEach(([n, col, s0, s1], k) => {
+    const y = ty + 30 + k * 54
+    text(String(k + 1), tx + 34, y + 30, { size: 24, font: MONO, color: `rgba(${INK},0.45)` })
+    text(n, tx + 80, y + 31, { size: 28, weight: 600, font: EN })
+    rr(lx, y + 8, lw, 34, 6); ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fill()
+    rr(lx + lw * s0, y + 8, lw * (s1 - s0), 34, 6); ctx.fillStyle = `rgba(${col},0.55)`; ctx.fill()
+    for (const kf of [s0 + 0.04, (s0 + s1) / 2, s1 - 0.04]) {
+      const kx = lx + lw * kf, ky = y + 25, hit = Math.abs(U - kf) < 0.025
+      if (hit) glowDot(kx, ky, 36)
+      ctx.save(); ctx.translate(kx, ky); ctx.rotate(Math.PI / 4); ctx.fillStyle = hit ? '#ffb07a' : '#fff4ea'; const ks = hit ? 9 : 7; ctx.fillRect(-ks, -ks, ks * 2, ks * 2); ctx.restore()
+    }
+  })
+  const ph = lx + lw * U
+  glowStroke(() => { ctx.beginPath(); ctx.moveTo(ph, ty + 14); ctx.lineTo(ph, ty + th - 14) }, ORANGE, 2)
+  rr(ph - 80, ty - 24, 160, 40, 10); ctx.fillStyle = '#ff7a2f'; ctx.fill()
+  text('0:00:0' + Math.floor(U * 8) + ':' + String(Math.floor((U * 8 % 1) * 30)).padStart(2, '0'), ph, ty - 3, { size: 20, font: MONO, color: '#1a0d05', align: 'center', base: 'middle', weight: 700 })
+  vignette()
+}
+
+window.scenes = { aigc: sceneAIGC, feed: sceneFeed, comfy: sceneComfy, human: sceneHuman, ip: sceneIP, ae: sceneAE }
+window.renderScene = (name, u = 0, scale = 1, type = 'image/webp') => {
+  U = u; WW = u * TAU
+  if (c.width !== Math.round(W * scale)) { c.width = Math.round(W * scale); c.height = Math.round(H * scale) }
+  ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H)
+  scenes[name]()
+  return c.toDataURL(type, type === 'image/jpeg' ? 0.93 : 0.9)
+}
+</script></body></html>
