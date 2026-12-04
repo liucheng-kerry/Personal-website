@@ -28,9 +28,9 @@ export function Mask({ children, className = '', as: Tag = 'div' }) {
 }
 
 // 模块的英文大标题
-export function BigTitle({ text, tone = 'light' }) {
+export function BigTitle({ text, tone = 'light', variant = 'rise' }) {
   return (
-    <div className={`big-title big-title-${tone}`} data-big-title>
+    <div className={`big-title big-title-${tone}`} data-big-title data-variant={variant}>
       <SplitChars text={text} />
     </div>
   )

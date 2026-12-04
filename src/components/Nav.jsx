@@ -27,19 +27,27 @@ export default function Nav() {
             {n.label}
           </a>
         ))}
+        <a className="nav-links-gh" href={profile.github} target="_blank" rel="noreferrer" onClick={close}>
+          GitHub
+        </a>
       </nav>
-      <a href="#contact" className="btn btn-glow nav-cta" onClick={close}>
-        联系我
-      </a>
-      <button
-        className="nav-toggle"
-        aria-label={open ? '关闭菜单' : '打开菜单'}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <span />
-        <span />
-      </button>
+      <div className="nav-right">
+        <a href={profile.github} className="btn btn-ghost nav-gh" target="_blank" rel="noreferrer">
+          GitHub
+        </a>
+        <a href="#contact" className="btn btn-glow nav-cta" onClick={close}>
+          联系我
+        </a>
+        <button
+          className="nav-toggle"
+          aria-label={open ? '关闭菜单' : '打开菜单'}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <span />
+          <span />
+        </button>
+      </div>
     </header>
   )
 }

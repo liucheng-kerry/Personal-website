@@ -1,41 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { profile } from '../data/content.js'
 import PlexusCanvas from './PlexusCanvas.jsx'
 import { Mask, SplitChars } from '../motion/Split.jsx'
 
-// 30fps 时间码，跟随背景视频播放进度；没有视频时跟随页面时间
-function useTimecode(videoRef, hasVideo) {
-  const [tc, setTc] = useState('00:00:00:00')
-  useEffect(() => {
-    const start = performance.now()
-    let raf = 0
-    const tick = () => {
-      const t = hasVideo && videoRef.current ? videoRef.current.currentTime : (performance.now() - start) / 1000
-      const f = Math.floor((t % 1) * 30)
-      const s = Math.floor(t) % 60
-      const m = Math.floor(t / 60) % 60
-      const h = Math.floor(t / 3600)
-      const p = (n) => String(n).padStart(2, '0')
-      setTc(`${p(h)}:${p(m)}:${p(s)}:${p(f)}`)
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [videoRef, hasVideo])
-  return tc
-}
-
 export default function Hero() {
-  const videoRef = useRef(null)
   const [videoOk, setVideoOk] = useState(Boolean(profile.heroVideo))
-  const tc = useTimecode(videoRef, videoOk)
 
   return (
     <section className="hero" id="top">
       <div className="hero-media">
         {videoOk ? (
           <video
-            ref={videoRef}
             className="hero-video"
             src={profile.heroVideo}
             autoPlay
@@ -64,13 +39,30 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="hero-bar" aria-hidden="true">
-        <span className="rec" />
-        <span className="tc">{tc}</span>
-        <span className="hero-bar-track">
-          <span className="hero-bar-fill" />
-        </span>
-        <span className="hero-bar-meta">1920 × 1080 · 30 fps</span>
+      {/* 滚动提示：一圈缓慢旋转的文字，点击跳到下一屏 */}
+      <a href="#about" className="scroll-cue" aria-label="向下滚动，查看经历">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <path id="cue-ring" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0" />
+          </defs>
+          <text>
+            <textPath href="#cue-ring" textLength="282" lengthAdjust="spacing">向下滚动 · 查看经历 · 向下滚动 · 查看经历 · </textPath>
+          </text>
+        </svg>
+        <span className="scroll-cue-arrow" aria-hidden="true" />
+      </a>
+
+      {/* 底部跑马灯：会用的工具，用 AE 关键帧菱形分隔 */}
+      <div className="hero-marquee" aria-label={`会用的工具：${profile.marquee.join('、')}`}>
+        <div className="marquee-track" aria-hidden="true">
+          {[0, 1].map((k) => (
+            <ul key={k}>
+              {profile.marquee.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          ))}
+        </div>
       </div>
     </section>
   )

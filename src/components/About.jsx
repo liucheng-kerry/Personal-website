@@ -2,11 +2,13 @@ import { experience, profile, stats } from '../data/content.js'
 import { BigTitle, Mask } from '../motion/Split.jsx'
 import CountUp from '../motion/CountUp.jsx'
 import SpotlightCard from './SpotlightCard.jsx'
+import SectionBg from './SectionBg.jsx'
 import { spotStat } from '../motion/spotlight.js'
 
 export default function About() {
   return (
     <section className="about band" id="about">
+      <SectionBg name="about" tone="light" />
       <div className="wrap">
         <BigTitle text="ABOUT" tone="dark" />
       </div>
@@ -39,6 +41,10 @@ export default function About() {
               <dt>所在地</dt>
               <dd>{profile.location}</dd>
             </div>
+            <div>
+              <dt>GitHub</dt>
+              <dd><a href={profile.github} target="_blank" rel="noreferrer">{profile.github.replace('https://', '')}</a></dd>
+            </div>
           </dl>
         </div>
       </div>
@@ -54,12 +60,14 @@ export default function About() {
       </div>
 
       <div className="wrap timeline">
-        <h3 className="h3">经历</h3>
+        <Mask as="h3" className="h3">经历</Mask>
         <ol>
+          <span className="tl-spine" aria-hidden="true"><span className="tl-spine-fill" /></span>
           {experience.map((e) => (
             <li key={e.company}>
-              <span className="tl-time">{e.time}</span>
-              <div>
+              <span className="tl-time"><span className="tl-time-inner">{e.time}</span></span>
+              <span className="tl-dot" aria-hidden="true" />
+              <div className="tl-body">
                 <p className="tl-head">
                   <strong>{e.company}</strong>
                   <span>{e.title}</span>

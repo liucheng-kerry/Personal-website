@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { profile } from '../data/content.js'
 import { BigTitle, Mask, SplitChars } from '../motion/Split.jsx'
+import SectionBg from './SectionBg.jsx'
 
 export default function Contact() {
   const [copied, setCopied] = useState('')
@@ -17,9 +18,10 @@ export default function Contact() {
 
   return (
     <section className="contact" id="contact">
+      <SectionBg name="contact" />
       <div className="contact-glow" aria-hidden="true" />
       <div className="wrap contact-inner">
-        <BigTitle text="CONTACT" />
+        <BigTitle text="CONTACT" variant="drop" />
         <h2 className="contact-title" aria-label="有片子要做，找我聊聊。">
           <SplitChars text="有片子要做，" className="contact-line" />
           <SplitChars text="找我聊聊。" className="contact-line" />
@@ -41,6 +43,11 @@ export default function Contact() {
               <button className="btn btn-ghost btn-sm" onClick={() => copy(profile.phone, 'phone')}>
                 {copied === 'phone' ? '已复制' : '复制'}
               </button>
+            </div>
+            <div className="cline">
+              <span className="cline-k">GitHub</span>
+              <a className="cline-v" href={profile.github} target="_blank" rel="noreferrer">{profile.github.replace('https://', '')}</a>
+              <a className="btn btn-ghost btn-sm" href={profile.github} target="_blank" rel="noreferrer">打开</a>
             </div>
             <div className="cline">
               <span className="cline-k">所在地</span>
@@ -66,8 +73,14 @@ export default function Contact() {
       </div>
 
       <footer className="footer wrap">
-        <span>© {new Date().getFullYear()} {profile.name}</span>
-        <a href="#top">回到顶部</a>
+        <div className="footer-note">
+          <span>© {new Date().getFullYear()} {profile.name}（{profile.alias}）· 保留所有权利</span>
+          <span>本站由{profile.name}（{profile.alias}）借助 Claude 设计与制作，内容仅供学习与交流。</span>
+        </div>
+        <span className="footer-links">
+          <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+          <a href="#top">回到顶部</a>
+        </span>
       </footer>
     </section>
   )

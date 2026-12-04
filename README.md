@@ -67,3 +67,7 @@ ffmpeg -framerate 30 -i frames/f%04d.jpg -c:v libx264 -crf 26 -pix_fmt yuv420p -
 系统开启「减少动态效果」时会跳过所有动画；同一浏览器会话里第二次打开页面，开场计数会缩短。
 
 精选项目的封面现在是 6 秒无缝循环动画（`public/videos/projects/`），静态图作为首帧海报。渲染脚本 `tools/project-covers/render_anim.mjs` 会同时输出 1920 海报（webp）和 1280 循环视频（mp4）。
+
+## 板块背景动效
+
+经历 / 作品 / 能力 / 联系 四个板块各有一段 8 秒无缝循环背景（`public/videos/bg/`，首帧图在 `public/images/bg/`），源文件在 `tools/section-bg/scenes.html`。背景画面 sticky 固定在视口，板块接近视口才加载播放。

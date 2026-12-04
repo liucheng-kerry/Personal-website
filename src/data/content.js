@@ -16,6 +16,10 @@ export const profile = {
   email: '1834482084@qq.com',
   phone: '19121927869',
   location: '深圳 · 宝安',
+  github: 'https://github.com/liucheng-kerry',
+  alias: 'Kerry',
+  // 首页底部跑马灯：实际会用的工具和方向
+  marquee: ['AIGC 全链路', 'Claude Code', 'WorkBuddy', 'ComfyUI', 'LoRA', 'Nano Banana', 'Flux 2', '可灵', '即梦', 'Seedance', 'After Effects', 'Particular', 'Saber', 'Plexus', 'Element 3D', '千川 / ADQ 信息流'],
   intro: [
     '物联网工程出身，2024 年开始做短视频，先后负责 IP 账号孵化和千川 / ADQ 信息流素材，熟练使用 AE、剪映和各种 AI 工具。',
     '现在把主要精力放在 AI 上：从文案、图像、视频到 BGM 的整条链路都能独立跑通，也会用 Claude Code、WorkBuddy 这类 agent 工具写 skill、搭工作流，把重复的制作环节变成可复用的管线。',
@@ -68,7 +72,21 @@ export const projects = [
     cover: '/images/projects/feed.webp',
     video: '/videos/projects/feed.mp4', // 6 秒无缝循环，滚到时播放
     accent: '#46c8ff',
-    desc: '“黄金 3 秒”开头 + 快节奏混剪 + 调色包装。单条素材在千川出单 1500+，在 ADQ 出单 700+。',
+    desc: '“黄金 3 秒”开头 + 快节奏混剪 + 调色包装。单条素材在千川出单 1500+，在 ADQ 出单 700+；2026 年 6 月有两条素材千川消耗突破 100 万。',
+    size: 'wide',
+    // 千川投放数据：来自巨量千川后台「视频库」截图，统计周期 2026.06.01–06.30，按消耗排序，只列我做的素材
+    ledger: {
+      title: '巨量千川 · 单条素材消耗',
+      period: '2026.06',
+      max: 115,
+      mark: 100,
+      rows: [
+        { name: '0530-刘成-3-雁涵千川', value: 108.3 },
+        { name: '6.8-刘成-8-雁涵', value: 101.2 },
+        { name: '0530-刘成-7-雁涵', value: 20.6 },
+      ],
+      note: '数据来自巨量千川后台视频库，统计周期 6 月 1 日至 30 日，单位：万元',
+    },
     tags: ['千川', 'ADQ', 'PR / 剪映', '调色音效'],
     metrics: [
       { v: '1500+', l: '千川单条出单' },
@@ -114,7 +132,6 @@ export const projects = [
     accent: '#9d8cff',
     desc: '用 Particular 做粒子、Saber 做光线描边、Plexus 做点线网络、Element 3D 做三维文字，给片头和标题做包装。',
     tags: ['Particular', 'Saber', 'Plexus', 'Element 3D'],
-    size: 'wide',
   },
 ]
 
@@ -156,6 +173,14 @@ export const strengths = [
   {
     group: 'Agent',
     title: 'Skill 与本地工作流',
+    feature: {
+      label: '我做的 skill',
+      name: 'douyin-viral-clone',
+      url: 'https://github.com/liucheng-kerry/douyin-viral-clone',
+      desc: '在 WorkBuddy 里一键复刻抖音爆款 AI 视频：给一条对标链接，自动跑完拆解、脚本、出图、出视频和配乐。',
+      flow: ['对标拆解', '风格锚定', '脚本', '生图', '生视频', '音频验收', 'BGM'],
+      meta: ['8 个阶段', '12 个校验脚本', '即梦 CLI'],
+    },
     desc: '把常用流程写成 skill，复用到下一个项目；本地搭 ComfyUI 节点流和 Docker 服务，数据不出电脑。',
     tools: ['Skill 编写', 'ComfyUI', 'Docker'],
   },
@@ -166,6 +191,14 @@ export const strengths = [
     tools: ['Particular', 'Saber', 'Plexus', 'Element 3D', 'PR', '剪映'],
   },
 ]
+
+// 各板块背景动效（代码渲染的 8 秒无缝循环，源文件在 tools/section-bg/）
+export const sectionBg = {
+  about: { video: '/videos/bg/about.mp4', poster: '/images/bg/about.jpg' },
+  work: { video: '/videos/bg/work.mp4', poster: '/images/bg/work.jpg' },
+  skills: { video: '/videos/bg/skills.mp4', poster: '/images/bg/skills.jpg' },
+  contact: { video: '/videos/bg/contact.mp4', poster: '/images/bg/contact.jpg' },
+}
 
 export const nav = [
   { id: 'about', label: '经历' },

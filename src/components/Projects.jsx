@@ -3,6 +3,7 @@ import { douyinVideos, profile, projects } from '../data/content.js'
 import { BigTitle, Mask } from '../motion/Split.jsx'
 import CountUp from '../motion/CountUp.jsx'
 import SpotlightCard from './SpotlightCard.jsx'
+import SectionBg from './SectionBg.jsx'
 import { noOwnBorder, spotProject } from '../motion/spotlight.js'
 
 // 没有封面图时，用项目色生成一张点线网络占位图（每张随种子不同）
@@ -39,6 +40,36 @@ function CoverArt({ seed, accent, label }) {
 }
 
 // 悬停静音预览，点击打开弹窗带声音播放
+// 千川投放数据：单条素材消耗排行，带 100 万参考线；条形图入场时生长（motion.js），数字计数（CountUp）
+function Ledger({ d }) {
+  const pct = (v) => `${Math.min(100, (v / d.max) * 100).toFixed(2)}%`
+  return (
+    <figure className="ledger">
+      <figcaption className="ledger-head">
+        <span>{d.title}</span>
+        <span className="ledger-period">{d.period}</span>
+      </figcaption>
+      <div className="ledger-rows" style={{ '--mark': pct(d.mark) }}>
+        <div className="ledger-row ledger-axis" aria-hidden="true">
+          <span />
+          <span className="ledger-track"><span className="ledger-mark">{d.mark} 万</span></span>
+          <span />
+        </div>
+        {d.rows.map((r) => (
+          <div className={`ledger-row ${r.value >= d.mark ? 'is-over' : ''}`} key={r.name} data-count-host>
+            <span className="ledger-name">{r.name}</span>
+            <span className="ledger-track">
+              <span className="ledger-bar" style={{ width: pct(r.value) }} />
+            </span>
+            <span className="ledger-value"><CountUp value={String(r.value)} />万</span>
+          </div>
+        ))}
+      </div>
+      <p className="ledger-note">{d.note}</p>
+    </figure>
+  )
+}
+
 // 项目封面循环动画：进入视口才加载并播放，离开就暂停；开始播放后再淡入，避免黑帧
 function CoverVideo({ src }) {
   const ref = useRef(null)
@@ -132,8 +163,9 @@ export default function Projects() {
 
   return (
     <section className="work band" id="work">
+      <SectionBg name="work" />
       <div className="wrap">
-        <BigTitle text="SELECTED WORK" />
+        <BigTitle text="SELECTED WORK" variant="slide" />
         <div className="section-head">
           <Mask as="h2" className="h2">精选项目</Mask>
           <Mask as="p" className="section-note">投放素材、AI 短片、本地工作流和 AE 包装，挑了六个有代表性的。</Mask>
@@ -143,7 +175,7 @@ export default function Projects() {
           {projects.map((p, i) => (
             <SpotlightCard
               key={p.title}
-              className={`project ${p.size === 'wide' ? 'is-wide' : ''}`}
+              className={`project ${p.size === 'wide' ? 'is-wide' : ''} ${p.ledger ? 'has-ledger' : ''}`}
               style={{ '--accent': p.accent, ...noOwnBorder }}
               {...spotProject(p.accent)}
             >
@@ -173,6 +205,7 @@ export default function Projects() {
                   ))}
                 </ul>
               </div>
+              {p.ledger && <Ledger d={p.ledger} />}
             </SpotlightCard>
           ))}
         </div>

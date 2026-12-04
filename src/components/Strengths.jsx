@@ -1,7 +1,32 @@
 import { strengths } from '../data/content.js'
 import { BigTitle, Mask } from '../motion/Split.jsx'
 import SpotlightCard from './SpotlightCard.jsx'
+import SectionBg from './SectionBg.jsx'
 import { noOwnBorder, spotSkill } from '../motion/spotlight.js'
+
+// 能力卡里展示的自制 skill：像一张仓库卡片，附工作流步骤
+function SkillFeature({ f }) {
+  return (
+    <a className="skill-feature" href={f.url} target="_blank" rel="noreferrer">
+      <span className="sf-top">
+        <span className="sf-label">{f.label}</span>
+        <span className="sf-open">在 GitHub 查看</span>
+      </span>
+      <strong className="sf-name">{f.name}</strong>
+      <span className="sf-desc">{f.desc}</span>
+      <ol className="sf-flow">
+        {f.flow.map((step, i) => (
+          <li key={step}><i>{i + 1}</i>{step}</li>
+        ))}
+      </ol>
+      <span className="sf-meta">
+        {f.meta.map((m) => (
+          <span key={m}>{m}</span>
+        ))}
+      </span>
+    </a>
+  )
+}
 
 const groupName = { AI: 'AI 内容生产', Agent: 'Agent 与工作流', AE: '后期与动效' }
 
@@ -12,8 +37,9 @@ export default function Strengths() {
   const groups = ['AI', 'Agent', 'AE']
   return (
     <section className="skills band" id="skills">
+      <SectionBg name="skills" />
       <div className="wrap">
-        <BigTitle text="CAPABILITIES" />
+        <BigTitle text="CAPABILITIES" variant="flip" />
         <div className="section-head">
           <Mask as="h2" className="h2">个人优势</Mask>
           <Mask as="p" className="section-note">AI 负责生成，agent 负责提效，AE 负责收尾。</Mask>
@@ -48,9 +74,10 @@ export default function Strengths() {
                       </div>
                     </SpotlightCard>
                   ) : (
-                    <SpotlightCard key={s.title} className="skill" style={noOwnBorder} {...spotSkill}>
+                    <SpotlightCard key={s.title} className={`skill ${s.feature ? 'has-feature' : ''}`} style={noOwnBorder} {...spotSkill}>
                       <h4>{s.title}</h4>
                       <p>{s.desc}</p>
+                      {s.feature && <SkillFeature f={s.feature} />}
                       <ul className="tags">
                         {s.tools.map((t) => (
                           <li key={t}>{t}</li>
