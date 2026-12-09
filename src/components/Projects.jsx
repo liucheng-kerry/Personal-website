@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { douyinVideos, profile, projects } from '../data/content.js'
 import { BigTitle, Mask } from '../motion/Split.jsx'
 import CountUp from '../motion/CountUp.jsx'
 import SpotlightCard from './SpotlightCard.jsx'
 import SectionBg from './SectionBg.jsx'
 import { noOwnBorder, spotProject } from '../motion/spotlight.js'
+import { duckBgm } from '../motion/bgm.js'
 
 // 没有封面图时，用项目色生成一张点线网络占位图（每张随种子不同）
 function CoverArt({ seed, accent, label }) {
@@ -125,15 +127,18 @@ function Lightbox({ v, onClose }) {
   const closeRef = useRef(null)
   useEffect(() => {
     closeRef.current?.focus()
+    duckBgm(true)
     const onKey = (e) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
+      duckBgm(false)
     }
   }, [onClose])
-  return (
+  // 用 portal 挂到 body 下：脱离板块的层级与定位，保证弹窗始终铺满整个屏幕
+  return createPortal(
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={v.title} onClick={onClose}>
       <div className={`lightbox-inner ${v.ratio === '16:9' ? 'is-wide' : ''}`} onClick={(e) => e.stopPropagation()}>
         <video src={v.src} poster={v.poster || undefined} controls autoPlay playsInline />
@@ -145,7 +150,8 @@ function Lightbox({ v, onClose }) {
           <button ref={closeRef} className="btn btn-ghost btn-sm" onClick={onClose}>关闭</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

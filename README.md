@@ -71,3 +71,8 @@ ffmpeg -framerate 30 -i frames/f%04d.jpg -c:v libx264 -crf 26 -pix_fmt yuv420p -
 ## 板块背景动效
 
 经历 / 作品 / 能力 / 联系 四个板块各有一段 8 秒无缝循环背景（`public/videos/bg/`，首帧图在 `public/images/bg/`），源文件在 `tools/section-bg/scenes.html`。背景画面 sticky 固定在视口，板块接近视口才加载播放。
+
+## 背景音乐
+
+`public/audio/bgm.mp3` 是用代码合成的原创配乐（88 BPM，D 小调，43.6 秒无缝循环，-20 LUFS），源文件 `tools/bgm/compose.py`（`python3 compose.py bgm.wav` 生成 wav，再用 ffmpeg 转 mp3）。
+导航里的「声音」开关控制播放：默认关闭，打开后会记住；打开视频弹窗时自动压低，切到其他标签页时暂停。

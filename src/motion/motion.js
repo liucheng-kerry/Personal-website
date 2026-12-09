@@ -78,7 +78,7 @@ function intro(loader) {
     .fromTo(['.hero-role .mask-inner', '.hero-line .mask-inner', '.hero-sub .mask-inner'],
       { yPercent: 115 }, { yPercent: 0, duration: 1.5, stagger: 0.12 }, T + 0.75)
     .fromTo('.hero-actions .btn', { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 1.3, stagger: 0.1, clearProps: 'transform,opacity' }, T + 1.05)
-    .fromTo(['.nav-logo', '.nav-links a', '.nav-gh', '.nav-cta', '.nav-toggle'], { y: -34, opacity: 0 }, { y: 0, opacity: 1, duration: 1.3, stagger: 0.06, clearProps: 'transform,opacity' }, T + 0.9)
+    .fromTo(['.nav-logo', '.nav-links a', '.sound-toggle', '.nav-gh', '.nav-cta', '.nav-toggle'], { y: -34, opacity: 0 }, { y: 0, opacity: 1, duration: 1.3, stagger: 0.06, clearProps: 'transform,opacity' }, T + 0.9)
     // 跑马灯从左往右揭开，滚动提示旋转放大入场
     .fromTo('.hero-marquee', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2, ease: 'expo.inOut', clearProps: 'clipPath' }, T + 0.8)
     .fromTo('.scroll-cue', { scale: 0.4, rotation: -120, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 1.8, clearProps: 'transform,opacity' }, T + 1.2)
@@ -268,6 +268,8 @@ function skills() {
     if (kind === 'sweep') gsap.set(cards, { clipPath: 'inset(0% 100% 0% 0% round 16px)' })
     const flow = $$('.sf-flow li', g)
     if (flow.length) gsap.set(flow, { scale: 0.6, opacity: 0 })
+    const lines = $$('.ac-lines li:not(.ac-idle)', g)
+    if (lines.length) gsap.set(lines, { clipPath: 'inset(0% 100% 0% 0%)' })
 
     ScrollTrigger.create({
       trigger: g, start: 'top 84%', once: true,
@@ -278,6 +280,8 @@ function skills() {
         if (kind === 'sweep') gsap.to(cards, { clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: 1.7, ease: EASE_IO, delay: 0.1, clearProps: 'clipPath' })
         // skill 工作流：步骤像流水线一样逐个点亮
         if (flow.length) gsap.to(flow, { scale: 1, opacity: 1, duration: 0.9, ease: EASE, stagger: 0.09, delay: 0.9, clearProps: 'transform,opacity' })
+        // 终端面板：每行像打字一样从左往右出现（steps 缓动模拟逐字）
+        if (lines.length) gsap.to(lines, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'steps(22)', stagger: 0.45, delay: 1, clearProps: 'clipPath' })
       },
     })
   })

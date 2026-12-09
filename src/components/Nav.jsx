@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { nav, profile } from '../data/content.js'
+import SoundToggle from './SoundToggle.jsx'
 
 export default function Nav() {
   // 首屏内导航随页面滚走；滚过首屏后固定在顶部，变成磨砂玻璃
@@ -32,6 +33,7 @@ export default function Nav() {
         </a>
       </nav>
       <div className="nav-right">
+        <SoundToggle />
         <a href={profile.github} className="btn btn-ghost nav-gh" target="_blank" rel="noreferrer">
           GitHub
         </a>

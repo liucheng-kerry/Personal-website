@@ -28,6 +28,24 @@ function SkillFeature({ f }) {
   )
 }
 
+// Claude Code 卡片里的终端面板：逐行列出平时交给 agent 的活，入场时像打字一样出现
+function AgentConsole({ c }) {
+  return (
+    <div className="agent-console" aria-label="平时交给 agent 的活">
+      <div className="ac-bar" aria-hidden="true">
+        <i /><i /><i />
+        <span>{c.title}</span>
+      </div>
+      <ul className="ac-lines">
+        {c.lines.map((l) => (
+          <li key={l}><span className="ac-prompt" aria-hidden="true">›</span><span className="ac-text">{l}</span></li>
+        ))}
+        <li className="ac-idle" aria-hidden="true"><span className="ac-prompt">›</span><span className="ac-cursor" /></li>
+      </ul>
+    </div>
+  )
+}
+
 const groupName = { AI: 'AI 内容生产', Agent: 'Agent 与工作流', AE: '后期与动效' }
 
 // AE 卡片里的插件做成时间线图层的样子
@@ -83,6 +101,7 @@ export default function Strengths() {
                           <li key={t}>{t}</li>
                         ))}
                       </ul>
+                      {s.console && <AgentConsole c={s.console} />}
                     </SpotlightCard>
                   ),
                 )}

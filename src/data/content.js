@@ -18,6 +18,7 @@ export const profile = {
   location: '深圳 · 宝安',
   github: 'https://github.com/liucheng-kerry',
   alias: 'Kerry',
+  bgm: '/audio/bgm.mp3', // 网站背景音乐：原创合成的 43.6 秒无缝循环，源文件 tools/bgm/compose.py
   // 首页底部跑马灯：实际会用的工具和方向
   marquee: ['AIGC 全链路', 'Claude Code', 'WorkBuddy', 'ComfyUI', 'LoRA', 'Nano Banana', 'Flux 2', '可灵', '即梦', 'Seedance', 'After Effects', 'Particular', 'Saber', 'Plexus', 'Element 3D', '千川 / ADQ 信息流'],
   intro: [
@@ -167,6 +168,11 @@ export const strengths = [
   {
     group: 'Agent',
     title: 'Claude Code / WorkBuddy',
+    // 卡片里的终端面板：平时交给 agent 的活
+    console: {
+      title: 'claude — ~/projects',
+      lines: ['读文件，整理素材清单和脚本说明', '写脚本：批量转码、改名、抽帧', '把重复流程沉淀成 skill，下次直接调用', '复杂任务拆成步骤，交给 agent 跑完', '本站就是和 Claude 协作做出来的'],
+    },
     desc: '把 agent 当成搭档用：让它读文件、写脚本、批量处理素材，复杂任务拆成步骤交给它跑。',
     tools: ['Claude Code', 'WorkBuddy'],
   },
