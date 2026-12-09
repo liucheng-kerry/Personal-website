@@ -147,7 +147,7 @@ export const portfolio = [
   ],
   [
     { id: 'selection', type: 'video', title: '跨境选品三看', kind: 'MG 讲解动画', note: 'Claude 生成，废热跨境日记', dur: '1:28', ar: 16 / 9, cover: '/images/portfolio/selection.webp', src: '/videos/portfolio/selection.mp4' },
-    { id: 'drama', type: 'video', title: '混音的真相', kind: 'AIGC 短剧', note: 'AI 真人短剧，家庭题材', dur: '1:19', ar: 1, cover: '/images/portfolio/drama.webp', src: '/videos/portfolio/drama.mp4' },
+    { id: 'drama', type: 'video', title: '婚姻的真相', kind: 'AIGC 短剧', note: 'AI 真人短剧，家庭题材', dur: '1:19', ar: 1, cover: '/images/portfolio/drama.webp', src: '/videos/portfolio/drama.mp4' },
     { id: 'feed-ad', type: 'video', title: '雁涵·家庭教育', kind: '信息流广告', note: '千川 / ADQ 投放素材', dur: '1:10', ar: 9 / 16, cover: '/images/portfolio/feed-ad.webp', src: '/videos/portfolio/feed-ad.mp4' },
     { id: 'burger', type: 'video', title: '快餐品牌 MG 动画', kind: 'MG 动画', note: '扁平图形与转场节奏', dur: '0:33', ar: 16 / 9, cover: '/images/portfolio/burger.webp', src: '/videos/portfolio/burger.mp4' },
   ],
