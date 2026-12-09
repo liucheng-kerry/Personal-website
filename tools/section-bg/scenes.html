@@ -24,21 +24,24 @@ const drift = (n, s0, col, aMax, rMax, up = true) => {
   }
 }
 
-// ---------- 经历：纸面上的暖光、等高线与浮尘 ----------
+// ---------- 经历（深色）：暖光游移 + 发光等高线 + 浮尘 ----------
 function about() {
-  ctx.fillStyle = '#ecebe4'; ctx.fillRect(0, 0, W, H)
-  blob(W * (0.75 + 0.08 * Math.sin(WW)), H * (0.3 + 0.08 * Math.cos(WW)), 780, '255,170,110', 0.22)
-  blob(W * (0.2 + 0.06 * Math.cos(WW + 1)), H * (0.78 + 0.06 * Math.sin(WW + 1)), 640, '255,196,150', 0.18)
-  blob(W * (0.5 + 0.1 * Math.sin(WW * 2 + 2)), H * 0.5, 520, '120,170,190', 0.07)
-  // 等高线：两组同心圆，半径每个循环正好扩大一个间距
-  ctx.lineWidth = 1.4
-  for (const [cx, cy, n] of [[W * 0.82, H * 0.22, 16], [W * 0.12, H * 0.92, 12]]) {
+  const g = ctx.createLinearGradient(0, 0, W, H)
+  g.addColorStop(0, '#0e2a3a'); g.addColorStop(1, '#081a24')
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+  ctx.globalCompositeOperation = 'lighter'
+  blob(W * (0.74 + 0.08 * Math.sin(WW)), H * (0.3 + 0.08 * Math.cos(WW)), 820, '255,140,80', 0.26)
+  blob(W * (0.18 + 0.06 * Math.cos(WW + 1)), H * (0.8 + 0.06 * Math.sin(WW + 1)), 700, '255,170,110', 0.16)
+  blob(W * (0.48 + 0.12 * Math.sin(WW * 2 + 2)), H * 0.52, 600, '70,200,255', 0.08)
+  // 等高线：两组同心环，半径每个循环正好扩大一个间距；近处橙色、远处冷白
+  for (const [cx, cy, n, col] of [[W * 0.8, H * 0.24, 16, '255,160,100'], [W * 0.1, H * 0.9, 13, '200,230,240']]) {
     for (let k = 0; k < n; k++) {
-      const r = 60 + (k + U) * 70
-      const a = 0.08 * (1 - (k + U) / n)
-      ctx.strokeStyle = `rgba(19,35,44,${a})`
+      const r = 60 + (k + U) * 72
+      const a = 0.2 * (1 - (k + U) / n)
+      ctx.lineWidth = 1.5
+      ctx.strokeStyle = `rgba(${col},${a})`
       ctx.beginPath()
-      for (let t = 0; t <= TAU + 0.01; t += TAU / 90) {
+      for (let t = 0; t <= TAU + 0.01; t += TAU / 100) {
         const wob = 1 + 0.05 * Math.sin(t * 3 + k * 0.6 + WW) + 0.03 * Math.sin(t * 5 - k)
         const x = cx + Math.cos(t) * r * wob, y = cy + Math.sin(t) * r * wob * 0.8
         t ? ctx.lineTo(x, y) : ctx.moveTo(x, y)
@@ -46,8 +49,9 @@ function about() {
       ctx.stroke()
     }
   }
-  drift(90, 11, '19,35,44', 0.18, 1.6)
-  drift(60, 12, '255,140,80', 0.35, 2.2)
+  drift(110, 11, '200,230,240', 0.5, 1.6)
+  drift(70, 12, '255,170,110', 0.7, 2.2)
+  ctx.globalCompositeOperation = 'source-over'
 }
 
 // ---------- 作品：放映机光束 + 光里的浮尘 + 上下胶片齿孔 ----------

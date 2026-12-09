@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { profile } from '../data/content.js'
 import { BigTitle, Mask, SplitChars } from '../motion/Split.jsx'
 import SectionBg from './SectionBg.jsx'
+import InquiryForm from './InquiryForm.jsx'
 
 export default function Contact() {
   const [copied, setCopied] = useState('')
@@ -27,6 +28,8 @@ export default function Contact() {
           <SplitChars text="找我聊聊。" className="contact-line" />
         </h2>
         <Mask as="p" className="contact-sub">AI 短片、信息流素材、AE 包装或者工作流搭建，都可以先发个需求过来。</Mask>
+
+        <InquiryForm />
 
         <div className="contact-grid">
           <div className="contact-lines">

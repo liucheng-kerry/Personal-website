@@ -197,60 +197,118 @@ function sceneAIGC() {
   vignette()
 }
 
-// ---------- B. 信息流投放 ----------
+// ---------- B. 信息流投放：粒子流过三道关口（停留 → 点击 → 转化），汇成一道光束 ----------
+// 纯代码绘制，不用任何视频截图；风格取自 Particular / Plexus / Saber
 function sceneFeed() {
-  seed = 23; background(0.7, 0.35, 0.34); stars(120)
-  // 增长曲线 + 面积
-  const cx0 = 700, cy0 = 900, cx1 = 1860, cy1 = 160
-  const curve = (t) => [cx0 + (cx1 - cx0) * t, cy0 - (cy0 - cy1) * (Math.pow(t, 2.1) * 0.85 + t * 0.15) + Math.sin(t * 18) * 14 * (1 - t)]
-  ctx.beginPath(); ctx.moveTo(cx0, H)
-  for (let t = 0; t <= 1.0001; t += 0.01) ctx.lineTo(...curve(t))
-  ctx.lineTo(cx1, H); ctx.closePath()
-  const ag = ctx.createLinearGradient(0, cy1, 0, H); ag.addColorStop(0, `rgba(${ORANGE},0.28)`); ag.addColorStop(1, `rgba(${ORANGE},0)`)
-  ctx.fillStyle = ag; ctx.fill()
-  for (let k = 1; k < 6; k++) { ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(620, 160 + k * 150); ctx.lineTo(W, 160 + k * 150); ctx.stroke() }
-  glowStroke(() => { ctx.beginPath(); for (let t = 0; t <= 1.0001; t += 0.01) { const [x, y] = curve(t); t ? ctx.lineTo(x, y) : ctx.moveTo(x, y) } }, ORANGE, 3.5)
-  ;[0.45, 0.72, 1].forEach((t) => { const [x, y] = curve(t); glowDot(x, y, t === 1 ? 70 : 40) })
-
-  // 手机
-  const px = 230, py = 170, pw = 480, ph = 862
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 80; ctx.shadowOffsetY = 40
-  rr(px, py, pw, ph, 70); ctx.fillStyle = '#0a1820'; ctx.fill(); ctx.restore()
-  rr(px, py, pw, ph, 70); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.stroke()
-  const sx = px + 18, sy = py + 18, sw = pw - 36, sh = ph - 36
-  ctx.save(); rr(sx, sy, sw, sh, 54); ctx.clip()
-  imageCover(document.getElementById('vlog'), sx, sy, sw, sh, 0, [0.35 + 0.06 * Math.sin(WW), 0.5])
-  const sg = ctx.createLinearGradient(0, sy, 0, sy + sh)
-  sg.addColorStop(0, 'rgba(6,19,27,0.55)'); sg.addColorStop(0.35, 'rgba(6,19,27,0)'); sg.addColorStop(0.6, 'rgba(6,19,27,0.1)'); sg.addColorStop(1, 'rgba(6,19,27,0.92)')
-  ctx.fillStyle = sg; ctx.fillRect(sx, sy, sw, sh)
-  // 黄金 3 秒计时环
-  const rx = sx + sw - 92, ry = sy + 120
-  ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.arc(rx, ry, 50, 0, TAU); ctx.stroke()
-  const ring = (U * 2) % 1
-  glowStroke(() => { ctx.beginPath(); ctx.arc(rx, ry, 50, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.02, ring)) }, ORANGE, 4.5, 1, false)
-  text(Math.max(1, Math.ceil(3 - ring * 3)) + 's', rx, ry + 2, { size: 40, weight: 800, font: EN, align: 'center', base: 'middle', color: '#fff' })
-  // 字幕标题
-  text('前 3 秒，', sx + 40, sy + sh - 250, { size: 50, weight: 900, color: '#fff' })
-  text('决定用户划不划走', sx + 40, sy + sh - 185, { size: 50, weight: 900, color: '#ffb07a' })
-  // 时间线
-  rr(sx + 40, sy + sh - 110, sw - 80, 10, 5); ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fill()
-  rr(sx + 40, sy + sh - 110, (sw - 80) * 0.2, 10, 5); ctx.fillStyle = `rgba(${ORANGE},1)`; ctx.fill()
-  rr(sx + 40, sy + sh - 110, Math.max(10, (sw - 80) * U), 10, 5); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill()
-  glowDot(sx + 40 + (sw - 80) * U, sy + sh - 105, 30)
-  ;['0s', '3s', '15s'].forEach((t, k) => text(t, sx + 40 + [0, (sw - 80) * 0.2, sw - 80][k], sy + sh - 60, { size: 24, font: MONO, color: 'rgba(255,255,255,0.6)', align: k === 2 ? 'right' : 'center' }))
-  ctx.restore()
-  rr(px + pw / 2 - 70, py + 34, 140, 34, 17); ctx.fillStyle = '#04090c'; ctx.fill()
-
-  // 数据卡
-  const card = (x, y, num, label, sub) => {
-    y += Math.sin(WW + x * 0.01) * 12
-    glass(x, y, 470, 230, 30, 0.08)
-    text(num, x + 40, y + 120, { size: 104, weight: 800, font: EN, color: '#ff8a45' })
-    text(label, x + 40, y + 180, { size: 34, weight: 700 })
-    text(sub, x + 430, y + 62, { size: 24, color: `rgba(${INK},0.55)`, align: 'right' })
+  seed = 23; background(0.86, 0.5, 0.22); stars(70, [0, 0, W, H], 0.35)
+  const cy = H * 0.5, R = H * 0.4
+  const gates = [[0.36, '前 3 秒停留'], [0.55, '点击'], [0.71, '转化']]
+  const coreX = W * 0.875
+  // 漏斗半高：左侧铺满，过关口逐级收窄，最后成一束
+  const A = (x) => {
+    const pts = [[0, 1], [0.2, 0.92], [0.36, 0.62], [0.55, 0.34], [0.71, 0.14], [0.8, 0.035], [1, 0.02]]
+    for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const t = (x - x0) / (x1 - x0); const e = t * t * (3 - 2 * t); return y0 + (y1 - y0) * e }
+    return 0.02
   }
-  card(820, 210, '1500+', '单条素材出单', '千川')
-  card(1100, 560, '700+', '单条素材出单', 'ADQ')
+  // 透视导轨：从左侧散开，收向核心
+  ctx.save()
+  for (let k = -6; k <= 6; k++) {
+    const yl = cy + (k / 6) * H * 0.62
+    ctx.strokeStyle = `rgba(${CYAN},${0.05 + 0.03 * (6 - Math.abs(k)) / 6})`; ctx.lineWidth = 1
+    ctx.beginPath(); ctx.moveTo(0, yl); ctx.quadraticCurveTo(W * 0.55, cy + (yl - cy) * 0.35, coreX, cy); ctx.stroke()
+  }
+  ctx.restore()
+
+  // 关口外圈（先画后半圈，粒子穿过后再画前半圈，形成前后关系）
+  const ring = (gx, front) => {
+    const h = A(gx) * R + 46, w = h * 0.2, x = W * gx
+    const col = gx > 0.7 ? ORANGE : CYAN
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'
+    for (const [lw, a] of [[14, 0.05], [5, 0.16], [2, 0.65]]) {
+      ctx.strokeStyle = `rgba(${col},${a * (front ? 1 : 0.45)})`; ctx.lineWidth = lw
+      ctx.beginPath(); ctx.ellipse(x, cy, w, h, 0, front ? -Math.PI / 2 : Math.PI / 2, front ? Math.PI / 2 : Math.PI * 1.5); ctx.stroke()
+    }
+    if (front) {
+      // 沿圈流动的高光
+      const a0 = -Math.PI / 2 + ((U * 2 + gx * 3) % 1) * Math.PI
+      ctx.strokeStyle = 'rgba(255,248,236,0.9)'; ctx.lineWidth = 3
+      ctx.beginPath(); ctx.ellipse(x, cy, w, h, 0, a0, a0 + 0.35); ctx.stroke()
+    }
+    ctx.restore()
+  }
+  gates.forEach(([g]) => ring(g, false))
+
+  // 粒子：每颗有自己的车道、相位和"止步"的关口
+  seed = 77
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'
+  const N = 2600
+  for (let i = 0; i < N; i++) {
+    const lane = (rnd() * 2 - 1) * (0.25 + 0.75 * Math.sqrt(rnd()))
+    const ph = rnd(), spd = rnd() < 0.5 ? 1 : 2
+    const r = rnd()
+    const stop = r < 0.42 ? 0 : r < 0.7 ? 1 : r < 0.86 ? 2 : 3 // 多数在前面的关口离开
+    const wob = rnd() * TAU, size = 0.8 + rnd() * 1.8
+    const t = (ph + U * spd) % 1
+    const x = t * 1.02 - 0.01
+    let y, alpha = 0.55 + 0.45 * rnd(), col
+    const g = stop < 3 ? gates[stop][0] : 2
+    const pass = x < g
+    const a = A(Math.min(x, g))
+    y = cy + lane * a * R + Math.sin(WW * spd + wob + x * 9) * 6 * a
+    if (!pass) {
+      // 被关口挡下：向外偏离并淡出
+      const d = (x - g) / 0.12
+      y += Math.sign(lane || 1) * d * d * R * 0.5
+      alpha *= Math.max(0, 1 - d)
+    }
+    if (alpha <= 0.02) continue
+    const warm = Math.min(1, Math.max(0, (x - 0.5) / 0.25))
+    col = pass && warm > 0 ? (warm > 0.6 ? ORANGE : '255,190,140') : (x < 0.2 ? '190,225,240' : CYAN)
+    // 动态拖尾：越靠近核心越快越长
+    const len = (6 + 28 * x * x) * spd * (pass ? 1 : 0.6)
+    const x2 = x * W, x1 = x2 - len
+    if (pass && x > 0.71 && x2 > coreX) continue
+    ctx.strokeStyle = `rgba(${col},${alpha * (0.35 + 0.65 * (pass ? 1 : 0.6))})`; ctx.lineWidth = size
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke()
+  }
+  ctx.restore()
+
+  gates.forEach(([g]) => ring(g, true))
+
+  // 光束：转化后的流量汇成一道 Saber 光
+  const bx0 = W * 0.71
+  glowStroke(() => { ctx.beginPath(); ctx.moveTo(bx0, cy); ctx.lineTo(coreX, cy) }, ORANGE, 5, 1, { len: 220, period: 900, cycles: 3 })
+  // 核心 + 外圈 plexus
+  seed = 5
+  plexus(26, coreX, cy, 150, 150, 120, 0.22, '255,190,140')
+  glowDot(coreX, cy, 190, ORANGE, 0.55)
+  glowDot(coreX, cy, 70, ORANGE, 1)
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'
+  for (let k = 0; k < 3; k++) {
+    const p = (U * 3 + k / 3) % 1
+    ctx.strokeStyle = `rgba(${ORANGE},${0.5 * (1 - p)})`; ctx.lineWidth = 2
+    ctx.beginPath(); ctx.arc(coreX, cy, 60 + p * 220, 0, TAU); ctx.stroke()
+  }
+  // 核心向外溅射的火花
+  seed = 9
+  for (let k = 0; k < 90; k++) {
+    const ang = (rnd() * 1.6 - 0.8) + (rnd() < 0.5 ? 0 : Math.PI) * 0 , ph = rnd(), sp = rnd() < 0.5 ? 1 : 2
+    const a2 = rnd() * TAU
+    const t = (ph + U * sp) % 1, d = 40 + t * (180 + rnd() * 160)
+    const x = coreX + Math.cos(a2) * d, y = cy + Math.sin(a2) * d * 0.8
+    const l = 10 + 18 * (1 - t)
+    ctx.strokeStyle = `rgba(255,${170 + Math.round(60 * (1 - t))},120,${0.75 * (1 - t)})`; ctx.lineWidth = 1.6
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(a2) * l, y - Math.sin(a2) * l * 0.8); ctx.stroke()
+  }
+  ctx.restore()
+
+  // 关口标签
+  gates.forEach(([g, label], i) => {
+    const x = W * g, yb = cy + A(g) * R + 46 + 54
+    ctx.fillStyle = `rgba(${i === 2 ? ORANGE : CYAN},0.7)`; ctx.fillRect(x - 1, yb - 40, 2, 18)
+    text(label, x, yb, { size: 30, weight: 600, color: i === 2 ? '#ffb07a' : `rgba(${INK},0.82)`, align: 'center' })
+  })
+  text('曝光', W * 0.12, cy + A(0.36) * R + 46 + 54, { size: 30, weight: 600, color: `rgba(${INK},0.7)`, align: 'center' })
   vignette()
 }
 

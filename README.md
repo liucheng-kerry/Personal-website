@@ -10,6 +10,19 @@ npm run build    # 打包到 dist/，可直接部署到 Vercel / Netlify / 服�
 
 需要 Node.js 18 或更高版本。
 
+## 需求提交（云服务）
+
+「联系」板块有一个免登录的需求提交表单，提交内容写进 WorkBuddy 云服务的数据库表 `inquiries`。
+
+- 客户端初始化：`src/lib/cloud.js`（`endpoint` / `publishableKey` 来自云服务 publicConfig，只在已发布域名下生效）
+- 表单组件：`src/components/InquiryForm.jsx`
+- SDK：`@tencent-ai/workbuddy-cloud-sdk`
+
+数据表字段：`name` `contact` `kind` `message` `status`（默认 `new`）`created_at`。
+
+权限设计：`anon` / `authenticated` 只有 `INSERT`，没有任何 `SELECT` 权限，所以访客提交后读不到任何人的内容；
+所有提交只能通过应用后台（云服务数据库面板 / SQL）查看，看完可以自己改 `status` 标记为已处理。
+
 ## 改内容
 
 所有文字、数据、图片和视频路径都在 `src/data/content.js`，不用动组件代码。
@@ -20,13 +33,13 @@ npm run build    # 打包到 dist/，可直接部署到 Vercel / Netlify / 服�
 | 四个项目数据 | `stats` |
 | 工作 / 教育经历 | `experience` |
 | 精选项目大卡片 | `projects`（`cover` 填图片路径即可替换占位图） |
-| 抖音作品视频 | `douyinVideos` |
+| 作品集（视频 / 图片） | `portfolio` |
 | 能力卡片 | `strengths` |
 
 ## 放视频和图片
 
 1. 首页背景视频：放到 `public/videos/hero.mp4`。建议 10–20 秒、无声、1080p、5MB 以内。没放时会自动显示粒子点线背景。
-2. 抖音作品：从抖音下载自己的作品，放到 `public/videos/`，例如 `douyin-1.mp4`，再在 `douyinVideos` 里填 `src: '/videos/douyin-1.mp4'`。可选 `poster` 填封面图。
+2. 作品集：视频放 `public/videos/portfolio/<id>.mp4`，封面放 `public/images/portfolio/<id>.webp`，再在 `portfolio` 里加一项。`portfolio` 按行分组，同一行按画面比例（`ar`）等高排开；`type: 'image'` 的项点开看大图。封面用 `tools/portfolio-covers/` 生成：把截好的帧放进同一目录，改 `render.mjs` 里的标题和分类，用本地服务器跑。
 3. 项目封面：放到 `public/images/`，在 `projects` 对应项填 `cover: '/images/xxx.jpg'`，建议 16:9。
 4. 头像：替换 `public/images/avatar.png`（已换成高清证件照）。
 
@@ -39,7 +52,7 @@ src/
   styles/global.css      全部样式（颜色变量在文件顶部）
 public/
   images/                头像、抖音二维码、项目封面
-  videos/                首页视频、抖音作品
+  videos/                首页视频、作品集、板块背景
 ```
 
 ## 首页背景视频

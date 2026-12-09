@@ -8,9 +8,9 @@ import { spotStat } from '../motion/spotlight.js'
 export default function About() {
   return (
     <section className="about band" id="about">
-      <SectionBg name="about" tone="light" />
+      <SectionBg name="about" />
       <div className="wrap">
-        <BigTitle text="ABOUT" tone="dark" />
+        <BigTitle text="ABOUT" />
       </div>
       <div className="wrap about-grid">
         <figure className="about-photo">

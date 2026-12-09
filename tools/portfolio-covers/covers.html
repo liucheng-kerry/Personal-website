@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#000}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// 作品集封面：原画面 + 底部渐变 + 分类标签 / 时长 / 标题 / 说明，统一版式
+const c = document.getElementById('c'), ctx = c.getContext('2d')
+const CN = '"Noto Sans CJK SC", sans-serif', MONO = '"DejaVu Sans Mono", monospace'
+const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src })
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r) }
+// crop: [x0, y0, x1, y1] 0–1，先裁掉画面里的字幕带，再按封面比例居中铺满（focus 控制取景重心）
+window.makeCover = async ({ src, W, H, crop = [0, 0, 1, 1], focus = [0.5, 0.5], kind, dur, title, note, grade = 0.92 }) => {
+  c.width = W; c.height = H
+  const img = await load(src)
+  const sx0 = crop[0] * img.width, sy0 = crop[1] * img.height, sw0 = (crop[2] - crop[0]) * img.width, sh0 = (crop[3] - crop[1]) * img.height
+  const s = Math.max(W / sw0, H / sh0)
+  const vw = W / s, vh = H / s
+  const sx = sx0 + (sw0 - vw) * focus[0], sy = sy0 + (sh0 - vh) * focus[1]
+  ctx.drawImage(img, sx, sy, vw, vh, 0, 0, W, H)
+  const u = H / 100 // 同一行等高显示，按高度定字号，各封面字号一致
+  // 底部渐变 + 暗角
+  const g = ctx.createLinearGradient(0, H * 0.38, 0, H)
+  g.addColorStop(0, 'rgba(6,18,26,0)'); g.addColorStop(0.55, `rgba(6,18,26,${grade * 0.62})`); g.addColorStop(1, `rgba(6,18,26,${grade})`)
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+  const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75)
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.35)')
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H)
+  const pad = u * 6
+  // 分类标签
+  ctx.font = `700 ${u * 3.6}px ${CN}`
+  const kw = ctx.measureText(kind).width + u * 5, kh = u * 7
+  rr(pad, pad, kw, kh, kh / 2); ctx.fillStyle = 'rgba(6,18,26,0.62)'; ctx.fill()
+  ctx.lineWidth = Math.max(2, u * 0.3); ctx.strokeStyle = 'rgba(255,122,47,0.85)'; ctx.stroke()
+  ctx.fillStyle = '#ffb07a'; ctx.textBaseline = 'middle'; ctx.fillText(kind, pad + u * 2.5, pad + kh / 2 + u * 0.2)
+  // 时长
+  ctx.font = `600 ${u * 3.4}px ${MONO}`
+  const dw = ctx.measureText(dur).width + u * 4.4
+  rr(W - pad - dw, pad, dw, kh, kh / 2); ctx.fillStyle = 'rgba(6,18,26,0.62)'; ctx.fill()
+  ctx.fillStyle = 'rgba(242,239,232,0.9)'; ctx.fillText(dur, W - pad - dw + u * 2.2, pad + kh / 2 + u * 0.2)
+  // 标题与说明
+  const ts = u * 11
+  ctx.textBaseline = 'alphabetic'
+  let tsz = ts; ctx.font = `900 ${tsz}px ${CN}`
+  while (ctx.measureText(title).width > W - pad * 2 - u * 4) { tsz *= 0.94; ctx.font = `900 ${tsz}px ${CN}` }
+  const ny = H - pad, ty = ny - u * 7.2
+  ctx.fillStyle = '#ff7a2f'; ctx.fillRect(pad, ty - tsz * 0.86, Math.max(4, u * 0.9), tsz * 0.92)
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = u * 3
+  ctx.fillStyle = '#f6f1ea'; ctx.fillText(title, pad + u * 3.4, ty)
+  ctx.shadowBlur = 0
+  ctx.font = `500 ${u * 4}px ${CN}`; ctx.fillStyle = 'rgba(242,239,232,0.78)'; ctx.fillText(note, pad + u * 3.4, ny)
+  return c.toDataURL('image/jpeg', 0.88)
+}
+</script></body></html>

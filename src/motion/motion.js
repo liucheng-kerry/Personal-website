@@ -52,16 +52,23 @@ function intro(loader) {
   let T = 0.15
 
   if (loader) {
-    const count = $('[data-loader-count]', loader)
-    const bar = $('[data-loader-bar]', loader)
-    const d = quick ? 0.55 : 1.6
-    const n = { v: 0 }
-    tl.to(n, { v: 100, duration: d, ease: 'power3.inOut', onUpdate: () => { count.textContent = String(Math.round(n.v)).padStart(3, '0') } }, 0)
-      .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: d, ease: 'power3.inOut' }, 0)
-      .to($$('.loader-inner .mask-inner', loader), { yPercent: -110, duration: 0.8, ease: 'power3.in', stagger: 0.06 }, d - 0.1)
-      .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.4, ease: EASE_IO }, d + 0.3)
+    const line = $('.loader-line', loader)
+    const flare = $('.loader-flare', loader)
+    const top = $('.loader-top', loader)
+    const bottom = $('.loader-bottom', loader)
+    const k = quick ? 0.55 : 1
+    tl
+      // 光线从中心向两侧划开
+      .fromTo(line, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 1.1 * k, ease: 'expo.inOut' }, 0.15)
+      .fromTo(flare, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.9 * k, ease: 'expo.out' }, 0.15 + 0.6 * k)
+      // 光线一闪，把画面上下切开
+      .to(line, { scaleY: 3, duration: 0.25 * k, ease: 'power2.in' }, 1.15 * k)
+      .to(top, { yPercent: -100, duration: 1.3 * k, ease: EASE_IO }, 1.3 * k)
+      .to(bottom, { yPercent: 100, duration: 1.3 * k, ease: EASE_IO }, 1.3 * k)
+      .to(line, { scaleX: 1.4, scaleY: 0, opacity: 0, duration: 0.7 * k, ease: 'power3.out' }, 1.4 * k)
+      .to(flare, { scale: 2.6, opacity: 0, duration: 0.9 * k, ease: 'power3.out' }, 1.35 * k)
       .set(loader, { display: 'none' })
-    T = d + 0.75
+    T = 1.55 * k
   }
 
   tl.call(unlock, null, T + 0.6)
@@ -244,16 +251,21 @@ function projects() {
   }
 }
 
-/* ---------------- 抖音作品：像胶片向左卷入 ---------------- */
+/* ---------------- 作品集：每行像底片冲洗，从中线向上下展开，画面随之回落 ---------------- */
 function reel() {
-  const tiles = $$('.vtile')
-  if (!tiles.length) return
-  gsap.set(tiles, { x: 220, skewX: -10, opacity: 0, transformOrigin: '0% 100%' })
-  ScrollTrigger.create({
-    trigger: '.reel', start: 'top 85%', once: true,
-    onEnter: () => gsap.to(tiles, { x: 0, skewX: 0, opacity: 1, duration: 1.6, ease: EASE, stagger: 0.1, clearProps: 'transform,opacity' }),
+  const items = $$('.pf-btn')
+  if (!items.length) return
+  gsap.set(items, { clipPath: 'inset(50% 0% 50% 0% round 14px)' })
+  gsap.set($$('.pf-cover'), { scale: 1.25 })
+  // 按进入视口的批次冲洗：同一行的几件一起展开，前后错开
+  ScrollTrigger.batch(items, {
+    start: 'top 90%', once: true,
+    onEnter: (batch) => {
+      gsap.to(batch, { clipPath: 'inset(0% 0% 0% 0% round 14px)', duration: 1.3, ease: EASE, stagger: 0.12, clearProps: 'clipPath' })
+      gsap.to(batch.map((b) => b.querySelector('.pf-cover')), { scale: 1, duration: 1.8, ease: EASE, stagger: 0.12, clearProps: 'transform' })
+    },
   })
-  revealBatch('.reel-ctrl > *', { y: 30 }, { stagger: 0.08 })
+  revealBatch('.pf-more', { y: 30 })
 }
 
 /* ---------------- 个人优势：三组各用一种进场 ---------------- */

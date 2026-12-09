@@ -8,7 +8,7 @@ const pages = await Promise.all(Array.from({ length: WORKERS }, async () => {
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } })
   p.on('pageerror', e => console.log('ERR', e.message))
   await p.goto('http://localhost:8777/covers.html')
-  await p.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode())) })
+  await p.evaluate(async () => { await document.fonts.ready; await Promise.allSettled([...document.images].map(i => i.decode())) })
   return p
 }))
 for (const n of names) {

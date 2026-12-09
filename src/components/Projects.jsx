@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { douyinVideos, profile, projects } from '../data/content.js'
+import { portfolio, profile, projects } from '../data/content.js'
 import { BigTitle, Mask } from '../motion/Split.jsx'
 import CountUp from '../motion/CountUp.jsx'
 import SpotlightCard from './SpotlightCard.jsx'
@@ -91,34 +91,45 @@ function CoverVideo({ src }) {
   return <video ref={ref} className={`cover-video ${on ? 'is-on' : ''}`} muted loop playsInline preload="none" aria-hidden="true" onPlaying={() => setOn(true)} />
 }
 
-function VideoTile({ v, i, onOpen }) {
+function PfItem({ it, onOpen }) {
   const ref = useRef(null)
-  const play = () => ref.current?.play().catch(() => {})
-  const stop = () => ref.current?.pause()
-  const wide = v.ratio === '16:9'
+  const [on, setOn] = useState(false)
+  const [broken, setBroken] = useState(false)
+  const isVideo = it.type === 'video'
+  const play = () => {
+    const v = ref.current
+    if (!v) return
+    if (!v.src) v.src = it.src
+    v.play().catch(() => {})
+  }
+  const stop = () => {
+    ref.current?.pause()
+    setOn(false)
+  }
   return (
-    <figure className={`vtile ${wide ? 'is-wide' : ''}`}>
+    <figure className={`pf-item ${on ? 'is-live' : ''} ${it.ar < 1 ? 'is-tall' : ''}`} data-id={it.id} style={{ '--ar': it.ar }}>
       <button
-        className="vtile-btn"
-        onMouseEnter={play}
-        onMouseLeave={stop}
-        onFocus={play}
-        onBlur={stop}
-        onClick={() => v.src && onOpen(v)}
-        aria-label={`播放：${v.title}`}
-        disabled={!v.src}
+        className="pf-btn"
+        onMouseEnter={isVideo ? play : undefined}
+        onMouseLeave={isVideo ? stop : undefined}
+        onFocus={isVideo ? play : undefined}
+        onBlur={isVideo ? stop : undefined}
+        onClick={() => onOpen(it)}
+        aria-label={`${isVideo ? '播放' : '查看大图'}：${it.title}，${it.kind}`}
       >
-        {v.src ? (
-          <video ref={ref} src={v.src} poster={v.poster || undefined} muted loop playsInline preload="none" />
+        {broken ? (
+          // 封面加载失败时的兜底：至少显示分类和标题，不留空白
+          <span className="pf-fallback" aria-hidden="true">
+            <small>{it.kind}{it.dur ? ` · ${it.dur}` : ''}</small>
+            <strong>{it.title}</strong>
+          </span>
         ) : (
-          <CoverArt seed={i + 20} accent={i % 2 ? '#46c8ff' : '#ff7a2f'} label={v.title} />
+          <img className="pf-cover" src={it.cover} alt="" loading="lazy" onError={() => setBroken(true)} />
         )}
-        <span className="vtile-play" aria-hidden="true" />
+        {isVideo && <video ref={ref} className="pf-video" muted loop playsInline preload="none" aria-hidden="true" onPlaying={() => setOn(true)} />}
+        <span className="pf-hint" aria-hidden="true">{isVideo ? '点开看完整版' : '点开看大图'}</span>
       </button>
-      <figcaption>
-        <strong>{v.title}</strong>
-        <span>{v.tool}</span>
-      </figcaption>
+      <figcaption className="sr-only">{`${it.title}，${it.note}`}</figcaption>
     </figure>
   )
 }
@@ -127,25 +138,30 @@ function Lightbox({ v, onClose }) {
   const closeRef = useRef(null)
   useEffect(() => {
     closeRef.current?.focus()
-    duckBgm(true)
+    const video = v.type !== 'image'
+    if (video) duckBgm(true)
     const onKey = (e) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
-      duckBgm(false)
+      if (video) duckBgm(false)
     }
-  }, [onClose])
+  }, [onClose, v.type])
   // 用 portal 挂到 body 下：脱离板块的层级与定位，保证弹窗始终铺满整个屏幕
   return createPortal(
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={v.title} onClick={onClose}>
-      <div className={`lightbox-inner ${v.ratio === '16:9' ? 'is-wide' : ''}`} onClick={(e) => e.stopPropagation()}>
-        <video src={v.src} poster={v.poster || undefined} controls autoPlay playsInline />
+      <div className="lightbox-inner" style={{ '--ar': v.fullAr || v.ar }} onClick={(e) => e.stopPropagation()}>
+        {v.type === 'image' ? (
+          <img className="lightbox-media" src={v.src} alt={v.title} />
+        ) : (
+          <video className="lightbox-media" src={v.src} poster={v.cover} controls autoPlay playsInline />
+        )}
         <div className="lightbox-bar">
           <div>
             <strong>{v.title}</strong>
-            <span>{v.tool}</span>
+            <span>{v.kind} · {v.note}</span>
           </div>
           <button ref={closeRef} className="btn btn-ghost btn-sm" onClick={onClose}>关闭</button>
         </div>
@@ -156,16 +172,8 @@ function Lightbox({ v, onClose }) {
 }
 
 export default function Projects() {
-  const rail = useRef(null)
   const [active, setActive] = useState(null)
   const close = useCallback(() => setActive(null), [])
-  const scroll = (dir) => {
-    const el = rail.current
-    if (!el) return
-    const tile = el.querySelector('.vtile')
-    const step = tile ? tile.getBoundingClientRect().width + 20 : 300
-    el.scrollBy({ left: dir * step, behavior: 'smooth' })
-  }
 
   return (
     <section className="work band" id="work">
@@ -216,33 +224,24 @@ export default function Projects() {
           ))}
         </div>
 
-        <div className="section-head reel-head">
+        <div className="section-head pf-head">
           <div>
-            <h3 className="h3">抖音作品</h3>
-            <p className="section-note">悬停预览，点开看带声音的完整版。</p>
+            <Mask as="h2" className="h2">作品集</Mask>
+            <Mask as="p" className="section-note">AI 短片、MG 动画、信息流素材和本地工作流，点开看完整版。</Mask>
           </div>
-          <div className="reel-ctrl">
-            {profile.douyinUrl && (
-              <a className="btn btn-ghost" href={profile.douyinUrl} target="_blank" rel="noreferrer">
-                打开抖音主页
-              </a>
-            )}
-            <button className="icon-btn" onClick={() => scroll(-1)} aria-label="上一个">‹</button>
-            <button className="icon-btn" onClick={() => scroll(1)} aria-label="下一个">›</button>
-          </div>
+          {profile.douyinUrl && (
+            <a className="btn btn-ghost pf-more" href={profile.douyinUrl} target="_blank" rel="noreferrer">
+              打开抖音主页
+            </a>
+          )}
         </div>
-        <div
-          className="reel"
-          ref={rail}
-          tabIndex={0}
-          aria-label="抖音作品列表"
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowRight') scroll(1)
-            if (e.key === 'ArrowLeft') scroll(-1)
-          }}
-        >
-          {douyinVideos.map((v, i) => (
-            <VideoTile key={v.title} v={v} i={i} onOpen={setActive} />
+        <div className="pf" aria-label="作品集">
+          {portfolio.map((row, r) => (
+            <div className="pf-row" key={r}>
+              {row.map((it) => (
+                <PfItem key={it.id} it={it} onOpen={setActive} />
+              ))}
+            </div>
           ))}
         </div>
       </div>
