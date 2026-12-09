@@ -227,7 +227,7 @@ export default function Projects() {
         <div className="section-head pf-head">
           <div>
             <Mask as="h2" className="h2">作品集</Mask>
-            <Mask as="p" className="section-note">AI 短片、MG 动画、信息流素材和本地工作流，点开看完整版。</Mask>
+            <Mask as="p" className="section-note">AI 短片、复古广告、MG 动画和信息流素材，点开看完整版。</Mask>
           </div>
           {profile.douyinUrl && (
             <a className="btn btn-ghost pf-more" href={profile.douyinUrl} target="_blank" rel="noreferrer">

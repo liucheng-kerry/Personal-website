@@ -308,13 +308,13 @@ button { font: inherit; color: inherit; }
   .pf-row { display: contents; }
   .pf-item { grid-column: span 2; }
   .pf-item.is-tall { grid-column: span 1; }
-  .pf-item[data-id='riemann'] { order: 1; }
+  .pf-item[data-id='ice'] { order: 1; }
   .pf-item[data-id='cat'] { order: 2; }
   .pf-item[data-id='feed-ad'] { order: 3; }
-  .pf-item[data-id='drama'] { order: 4; }
-  .pf-item[data-id='selection'] { order: 5; }
-  .pf-item[data-id='burger'] { order: 6; }
-  .pf-item[data-id='minimax'] { order: 7; }
+  .pf-item[data-id='riemann'] { order: 4; }
+  .pf-item[data-id='drama'] { order: 5; }
+  .pf-item[data-id='selection'] { order: 6; }
+  .pf-item[data-id='burger'] { order: 7; }
   .pf-btn { border-radius: 10px; }
   .pf-hint { display: none; }
 }
@@ -573,11 +573,6 @@ a.cline-v:hover { color: var(--saber); }
 }
 .qr-link { color: var(--saber-soft); margin-left: 4px; text-decoration: underline; text-underline-offset: 3px; }
 .qr-link:hover { color: var(--saber); }
-@media (max-width: 720px) {
-  /* 横幅封面在窄屏上改成 2:1，靠左取景保住标题 */
-  .pf-item[data-id='minimax'] .pf-btn { aspect-ratio: 2 / 1; }
-  .pf-item[data-id='minimax'] .pf-cover { object-position: left center; }
-}
 .pf-fallback {
   position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 18px;
   text-align: left; color: var(--ink); background: radial-gradient(120% 90% at 80% 10%, rgba(255, 122, 47, .22), transparent 60%), linear-gradient(160deg, #123447, #08202c);

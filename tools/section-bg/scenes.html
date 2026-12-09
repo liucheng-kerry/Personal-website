@@ -27,14 +27,15 @@ const drift = (n, s0, col, aMax, rMax, up = true) => {
 // ---------- 经历（深色）：暖光游移 + 发光等高线 + 浮尘 ----------
 function about() {
   const g = ctx.createLinearGradient(0, 0, W, H)
-  g.addColorStop(0, '#0e2a3a'); g.addColorStop(1, '#081a24')
+  // 与首屏同一套深青夜色：冷色为主，只留少量橙色星点呼应
+  g.addColorStop(0, '#0c2433'); g.addColorStop(1, '#06151e')
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
   ctx.globalCompositeOperation = 'lighter'
-  blob(W * (0.74 + 0.08 * Math.sin(WW)), H * (0.3 + 0.08 * Math.cos(WW)), 820, '255,140,80', 0.26)
-  blob(W * (0.18 + 0.06 * Math.cos(WW + 1)), H * (0.8 + 0.06 * Math.sin(WW + 1)), 700, '255,170,110', 0.16)
-  blob(W * (0.48 + 0.12 * Math.sin(WW * 2 + 2)), H * 0.52, 600, '70,200,255', 0.08)
+  blob(W * (0.74 + 0.08 * Math.sin(WW)), H * (0.3 + 0.08 * Math.cos(WW)), 820, '60,150,210', 0.16)
+  blob(W * (0.18 + 0.06 * Math.cos(WW + 1)), H * (0.8 + 0.06 * Math.sin(WW + 1)), 700, '40,110,160', 0.14)
+  blob(W * (0.48 + 0.12 * Math.sin(WW * 2 + 2)), H * 0.52, 600, '70,200,255', 0.06)
   // 等高线：两组同心环，半径每个循环正好扩大一个间距；近处橙色、远处冷白
-  for (const [cx, cy, n, col] of [[W * 0.8, H * 0.24, 16, '255,160,100'], [W * 0.1, H * 0.9, 13, '200,230,240']]) {
+  for (const [cx, cy, n, col] of [[W * 0.8, H * 0.24, 16, '150,205,235'], [W * 0.1, H * 0.9, 13, '200,230,240']]) {
     for (let k = 0; k < n; k++) {
       const r = 60 + (k + U) * 72
       const a = 0.2 * (1 - (k + U) / n)
@@ -49,8 +50,8 @@ function about() {
       ctx.stroke()
     }
   }
-  drift(110, 11, '200,230,240', 0.5, 1.6)
-  drift(70, 12, '255,170,110', 0.7, 2.2)
+  drift(130, 11, '200,230,240', 0.55, 1.6)
+  drift(28, 12, '255,170,110', 0.7, 2.2)
   ctx.globalCompositeOperation = 'source-over'
 }
 

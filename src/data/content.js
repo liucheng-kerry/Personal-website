@@ -70,8 +70,8 @@ export const projects = [
   {
     title: '雁涵 · 信息流广告素材',
     kind: '信息流投放',
-    cover: '/images/projects/feed.webp',
-    video: '/videos/projects/feed.mp4', // 6 秒无缝循环，滚到时播放
+    cover: '/images/projects/feed-flow.webp',
+    video: '/videos/projects/feed-flow.mp4', // 6 秒无缝循环，滚到时播放
     accent: '#46c8ff',
     desc: '“黄金 3 秒”开头 + 快节奏混剪 + 调色包装。单条素材在千川出单 1500+，在 ADQ 出单 700+；2026 年 6 月有两条素材千川消耗突破 100 万。',
     size: 'wide',
@@ -141,17 +141,15 @@ export const projects = [
 // type: 'video' 点开带声音播放；'image' 点开看大图（full 为原图）
 export const portfolio = [
   [
-    { id: 'riemann', type: 'video', title: '黎曼猜想', kind: '信息图动画', note: 'Claude 生成的深色信息图科普短片', dur: '1:48', ar: 16 / 9, cover: '/images/portfolio/riemann.webp', src: '/videos/portfolio/riemann.mp4' },
+    { id: 'ice', type: 'video', title: '你掉的是哪支笔', kind: 'AI 复古广告', note: '港片质感的词典笔产品广告', dur: '1:29', ar: 16 / 9, cover: '/images/portfolio/ice.webp', src: '/videos/portfolio/ice.mp4' },
     { id: 'cat', type: 'video', title: '猫咪买鱼', kind: 'AI 治愈短片', note: '夜市烤鱼摊前的小猫', dur: '0:25', ar: 9 / 16, cover: '/images/portfolio/cat.webp', src: '/videos/portfolio/cat.mp4' },
-    { id: 'drama', type: 'video', title: '混音的真相', kind: 'AIGC 短剧', note: 'AI 真人短剧，家庭题材', dur: '1:19', ar: 1, cover: '/images/portfolio/drama.webp', src: '/videos/portfolio/drama.mp4' },
+    { id: 'riemann', type: 'video', title: '黎曼猜想', kind: '信息图动画', note: 'Claude 生成的深色信息图科普短片', dur: '1:48', ar: 16 / 9, cover: '/images/portfolio/riemann.webp', src: '/videos/portfolio/riemann.mp4' },
   ],
   [
     { id: 'selection', type: 'video', title: '跨境选品三看', kind: 'MG 讲解动画', note: 'Claude 生成，废热跨境日记', dur: '1:28', ar: 16 / 9, cover: '/images/portfolio/selection.webp', src: '/videos/portfolio/selection.mp4' },
+    { id: 'drama', type: 'video', title: '混音的真相', kind: 'AIGC 短剧', note: 'AI 真人短剧，家庭题材', dur: '1:19', ar: 1, cover: '/images/portfolio/drama.webp', src: '/videos/portfolio/drama.mp4' },
     { id: 'feed-ad', type: 'video', title: '雁涵·家庭教育', kind: '信息流广告', note: '千川 / ADQ 投放素材', dur: '1:10', ar: 9 / 16, cover: '/images/portfolio/feed-ad.webp', src: '/videos/portfolio/feed-ad.mp4' },
     { id: 'burger', type: 'video', title: '快餐品牌 MG 动画', kind: 'MG 动画', note: '扁平图形与转场节奏', dur: '0:33', ar: 16 / 9, cover: '/images/portfolio/burger.webp', src: '/videos/portfolio/burger.mp4' },
-  ],
-  [
-    { id: 'minimax', type: 'image', title: 'MiniMax H3 参考生视频', kind: '本地工作流', note: 'ComfyUI 里自己搭的节点流，本地运行', ar: 2400 / 680, cover: '/images/portfolio/minimax.webp', src: '/images/portfolio/minimax-full.webp', fullAr: 2560 / 1228 },
   ],
 ]
 
@@ -209,7 +207,7 @@ export const strengths = [
 
 // 各板块背景动效（代码渲染的 8 秒无缝循环，源文件在 tools/section-bg/）
 export const sectionBg = {
-  about: { video: '/videos/bg/about.mp4', poster: '/images/bg/about.jpg' },
+  about: { video: '/videos/bg/about-dark.mp4', poster: '/images/bg/about-dark.jpg' },
   work: { video: '/videos/bg/work.mp4', poster: '/images/bg/work.jpg' },
   skills: { video: '/videos/bg/skills.mp4', poster: '/images/bg/skills.jpg' },
   contact: { video: '/videos/bg/contact.mp4', poster: '/images/bg/contact.jpg' },
