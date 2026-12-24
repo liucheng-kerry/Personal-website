@@ -46,13 +46,13 @@ function AgentConsole({ c }) {
   )
 }
 
-const groupName = { AI: 'AI 内容生产', Agent: 'Agent 与工作流', AE: '后期与动效' }
+const groupName = { AI: 'AI 内容生产', Agent: 'Agent 与工作流', AE: '三维与后期' }
 
 // AE 卡片里的插件做成时间线图层的样子
 const layerColors = ['#ff7a2f', '#46c8ff', '#b6f0c9', '#9d8cff', '#f6d36b', '#ff9fb8']
 
 export default function Strengths() {
-  const groups = ['AI', 'Agent', 'AE']
+  const groups = ['AE', 'Agent', 'AI']
   return (
     <section className="skills band" id="skills">
       <SectionBg name="skills" />
@@ -60,7 +60,7 @@ export default function Strengths() {
         <BigTitle text="CAPABILITIES" variant="flip" />
         <div className="section-head">
           <Mask as="h2" className="h2">个人优势</Mask>
-          <Mask as="p" className="section-note">AI 负责生成，agent 负责提效，AE 负责收尾。</Mask>
+          <Mask as="p" className="section-note">从分镜、三维制作到剪辑包装，我也为重复的制作环节搭建工具。</Mask>
         </div>
 
         {groups.map((g) => (

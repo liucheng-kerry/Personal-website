@@ -1,5 +1,5 @@
 // 网站 BGM：Web Audio 播放，做到真正无缝循环；用增益节点淡入淡出（iPhone 上也有效）
-// 默认开启：打开页面就尝试播放；浏览器拦截自动出声时，在访客第一次点击 / 触摸 / 按键时开始
+// 默认静音，只有用户明确开启后才加载音频
 // 访客手动关闭过就记住，之后不再自动播放
 import { profile } from '../data/content.js'
 
@@ -90,13 +90,13 @@ function waitForGesture() {
   ;['pointerdown', 'keydown', 'touchend'].forEach((t) => document.addEventListener(t, go, true))
 }
 
-// 页面打开时调用：除非访客之前手动关闭过，否则默认开启
+// 只恢复主动开启过的声音
 let inited = false
 export function initBgm() {
   if (inited) return
   inited = true
-  let off = false
-  try { off = localStorage.getItem('lc-bgm') === '0' } catch {}
+  let off = true
+  try { off = localStorage.getItem('lc-bgm') !== '1' } catch {}
   if (off) return
   wanted = true
   start().catch(() => { waitForGesture() })

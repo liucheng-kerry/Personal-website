@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { portfolio, profile, projects } from '../data/content.js'
+import Accounts from './Accounts.jsx'
+import { film, portfolio, profile, projects } from '../data/content.js'
 import { BigTitle, Mask } from '../motion/Split.jsx'
 import CountUp from '../motion/CountUp.jsx'
 import SpotlightCard from './SpotlightCard.jsx'
@@ -98,7 +99,7 @@ function PfItem({ it, onOpen }) {
   const isVideo = it.type === 'video'
   const play = () => {
     const v = ref.current
-    if (!v) return
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return
     if (!v.src) v.src = it.src
     v.play().catch(() => {})
   }
@@ -114,7 +115,7 @@ function PfItem({ it, onOpen }) {
         onMouseLeave={isVideo ? stop : undefined}
         onFocus={isVideo ? play : undefined}
         onBlur={isVideo ? stop : undefined}
-        onClick={() => onOpen(it)}
+        onClick={() => { stop(); onOpen(it) }}
         aria-label={`${isVideo ? '播放' : '查看大图'}：${it.title}，${it.kind}`}
       >
         {broken ? (
@@ -137,21 +138,24 @@ function PfItem({ it, onOpen }) {
 function Lightbox({ v, onClose }) {
   const closeRef = useRef(null)
   useEffect(() => {
+    const trigger = document.activeElement
+    const dialog = closeRef.current?.closest('dialog')
+    dialog?.showModal()
     closeRef.current?.focus()
     const video = v.type !== 'image'
     if (video) duckBgm(true)
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
+
     document.body.style.overflow = 'hidden'
     return () => {
-      document.removeEventListener('keydown', onKey)
+      dialog?.close()
+      trigger?.focus({ preventScroll: true })
       document.body.style.overflow = ''
       if (video) duckBgm(false)
     }
   }, [onClose, v.type])
   // 用 portal 挂到 body 下：脱离板块的层级与定位，保证弹窗始终铺满整个屏幕
   return createPortal(
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={v.title} onClick={onClose}>
+    <dialog className="lightbox" onCancel={onClose} aria-modal="true" aria-label={v.title} onClick={onClose}>
       <div className="lightbox-inner" style={{ '--ar': v.fullAr || v.ar }} onClick={(e) => e.stopPropagation()}>
         {v.type === 'image' ? (
           <img className="lightbox-media" src={v.src} alt={v.title} />
@@ -166,7 +170,7 @@ function Lightbox({ v, onClose }) {
           <button ref={closeRef} className="btn btn-ghost btn-sm" onClick={onClose}>关闭</button>
         </div>
       </div>
-    </div>,
+    </dialog>,
     document.body,
   )
 }
@@ -180,15 +184,47 @@ export default function Projects() {
       <SectionBg name="work" />
       <div className="wrap">
         <BigTitle text="SELECTED WORK" variant="slide" />
-        <div className="section-head">
-          <Mask as="h2" className="h2">精选项目</Mask>
-          <Mask as="p" className="section-note">投放素材、AI 短片、本地工作流和 AE 包装，挑了六个有代表性的。</Mask>
+        <div className="section-head pf-head">
+          <div>
+            <Mask as="h2" className="h2">精选作品</Mask>
+            <Mask as="p" className="section-note">产品演示、AI 短片、MG 动画与信息流广告。</Mask>
+          </div>
+          {profile.douyinUrl && (
+            <a className="btn btn-ghost pf-more" href={profile.douyinUrl} target="_blank" rel="noreferrer">
+              打开抖音主页
+            </a>
+          )}
+        </div>
+        <article className="featured-film">
+          <div className="feature-title">
+            <span>同宠 &nbsp; / &nbsp; 产品介绍片</span>
+            <h3>{film.title}</h3>
+          </div>
+          <div className="feature-story">
+            <p>{film.summary}</p>
+            <strong>{film.credit}</strong>
+          </div>
+          <a className="btn btn-ghost" href={film.url} target="_blank" rel="noreferrer">抖音观看 · {film.duration} ↗</a>
+        </article>
+        <div className="pf" aria-label="作品集">
+          {portfolio.map((row, r) => (
+            <div className="pf-row" key={r}>
+              {row.map((it) => (
+                <PfItem key={it.id} it={it} onOpen={setActive} />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="section-head cases-head">
+          <Mask as="h2" className="h2">项目拆解</Mask>
+          <Mask as="p" className="section-note">从选题和制作到广告投放，看看每个项目里我具体做了什么。</Mask>
         </div>
 
         <div className="project-grid">
           {projects.map((p, i) => (
             <SpotlightCard
               key={p.title}
+              id={p.accounts ? 'knowledge' : undefined}
               className={`project ${p.size === 'wide' ? 'is-wide' : ''} ${p.ledger ? 'has-ledger' : ''}`}
               style={{ '--accent': p.accent, ...noOwnBorder }}
               {...spotProject(p.accent)}
@@ -203,6 +239,7 @@ export default function Projects() {
               <div className="project-body">
                 <h3 className="h3">{p.title}</h3>
                 <p>{p.desc}</p>
+                {p.accounts && <Accounts data={p.accounts} />}
                 {p.metrics && (
                   <div className="project-metrics">
                     {p.metrics.map((m) => (
@@ -224,26 +261,6 @@ export default function Projects() {
           ))}
         </div>
 
-        <div className="section-head pf-head">
-          <div>
-            <Mask as="h2" className="h2">作品集</Mask>
-            <Mask as="p" className="section-note">AI 短片、复古广告、MG 动画和信息流素材，点开看完整版。</Mask>
-          </div>
-          {profile.douyinUrl && (
-            <a className="btn btn-ghost pf-more" href={profile.douyinUrl} target="_blank" rel="noreferrer">
-              打开抖音主页
-            </a>
-          )}
-        </div>
-        <div className="pf" aria-label="作品集">
-          {portfolio.map((row, r) => (
-            <div className="pf-row" key={r}>
-              {row.map((it) => (
-                <PfItem key={it.id} it={it} onOpen={setActive} />
-              ))}
-            </div>
-          ))}
-        </div>
       </div>
       {active && <Lightbox v={active} onClose={close} />}
     </section>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { initBgm, setBgm, subscribeBgm } from '../motion/bgm.js'
 
 // 导航里的声音开关：四根均衡器小柱，正在播放时跳动
-// 默认开启；浏览器还没允许出声时显示「轻点开启」，访客点页面任意处就开始
+// 默认静音，记住访客主动选择的状态
 export default function SoundToggle() {
   const [st, setSt] = useState({ on: false, playing: false, loading: false })
 

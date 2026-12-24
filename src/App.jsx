@@ -11,7 +11,18 @@ import { profile } from './data/content.js'
 
 export default function App() {
   // DOM 挂载后、首帧绘制前初始化动效，避免内容先闪现再隐藏
-  useLayoutEffect(() => initMotion(), [])
+  useLayoutEffect(() => {
+    const dispose = initMotion()
+    // 返回作品集时，浏览器可能在 React 挂载前就尝试查找锚点。
+    const target = document.getElementById(location.hash.slice(1))
+    const frame = target && requestAnimationFrame(() => {
+      target.scrollIntoView({ block: 'start', behavior: 'instant' })
+    })
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      dispose()
+    }
+  }, [])
 
   return (
     <>
@@ -19,8 +30,8 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
-        <About />
         <Projects />
+        <About />
         <Strengths />
         <Contact />
       </main>

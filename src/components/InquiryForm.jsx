@@ -1,7 +1,11 @@
 import { useState } from 'react'
-import { cloud } from '../lib/cloud.js'
+import { profile } from '../data/content.js'
 
-const KINDS = ['AI 短片', '信息流素材', 'AE 包装', '工作流搭建', '其他']
+// 本地预览不请求线上数据库。发布版沿用原站 WorkBuddy 表单。
+const localPreview = import.meta.env.MODE === 'offline' || ['file:', 'blob:'].includes(location.protocol) ||
+  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || import.meta.env.DEV
+
+const KINDS = ['AI 短片', '信息流素材', 'AE 包装', '三维制作', '知识付费 IP', '工作流搭建', '其他']
 const LIMITS = { name: 40, contact: 80, message: 1000 }
 
 const empty = { name: '', contact: '', kind: KINDS[0], message: '', website: '' }
@@ -18,8 +22,9 @@ function describe(err) {
 
 export default function InquiryForm() {
   const [form, setForm] = useState(empty)
-  const [state, setState] = useState('idle') // idle | sending | done | error
+  const [state, setState] = useState('idle') // idle | sending | draft | done | error
   const [error, setError] = useState('')
+  const [draft, setDraft] = useState('')
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
 
@@ -47,11 +52,18 @@ export default function InquiryForm() {
     if (!contact) return fail('留个微信或邮箱，不然没法回你。')
     if (message.length < 10) return fail('需求再多写几个字吧，至少 10 个字。')
 
+    if (localPreview) {
+      setDraft([form.kind, name, contact, message].join('\n'))
+      setState('draft')
+      setError('')
+      return
+    }
     setState('sending')
     setError('')
 
     try {
       // 访客免登录写入：owner 由数据库策略控制，前端不传任何身份字段
+      const { cloud } = await import('../lib/cloud.js')
       const { error: dbError } = await cloud.database
         .from('inquiries')
         .insert({ name, contact, kind: form.kind, message })
@@ -64,6 +76,20 @@ export default function InquiryForm() {
       setState('error')
       setError(describe(err))
     }
+  }
+
+  if (state === 'draft') {
+    return (
+      <div className="inquiry" role="status">
+        <h3>邮件草稿</h3>
+        <p>本地预览未发送任何内容。可复制下方文字，或在邮件应用中继续编辑。</p>
+        <pre className="mail-draft">{draft}</pre>
+        <div className="inquiry-foot">
+          <a className="btn btn-glow" href={`mailto:${profile.email}?subject=${encodeURIComponent(form.kind)}&body=${encodeURIComponent(draft)}`}>打开邮件应用</a>
+          <button className="btn btn-ghost" onClick={() => setState('idle')}>返回修改</button>
+        </div>
+      </div>
+    )
   }
 
   if (state === 'done') {
@@ -89,7 +115,7 @@ export default function InquiryForm() {
     <form className="inquiry" onSubmit={submit} noValidate>
       <div className="inquiry-head">
         <h3>直接说需求</h3>
-        <p>填完提交就行，不用注册，也不会公开。</p>
+        <p>{localPreview ? '填写后可生成邮件草稿。' : '无需注册，提交内容不会公开。'}</p>
       </div>
 
       <div className="inquiry-grid">
@@ -158,10 +184,10 @@ export default function InquiryForm() {
 
       <div className="inquiry-foot">
         <button type="submit" className="btn btn-glow" disabled={state === 'sending'}>
-          {state === 'sending' ? '提交中…' : '提交需求'}
+          {localPreview ? '生成邮件草稿' : state === 'sending' ? '提交中…' : '提交需求'}
         </button>
         <p className={`inquiry-note${state === 'error' ? ' is-error' : ''}`} aria-live="polite">
-          {state === 'error' ? error : '内容只存在我的云端后台，不会展示在页面上。'}
+          {state === 'error' ? error : localPreview ? '本地预览仅在当前页面整理内容，不会提交到云端。' : '内容只存在我的云端后台，不会展示在页面上。'}
         </p>
       </div>
     </form>

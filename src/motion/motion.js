@@ -37,6 +37,10 @@ export function initMotion() {
 
 /* ---------------- 首屏开场 ---------------- */
 function intro(loader) {
+  if (location.hash && location.hash !== '#top' && document.getElementById(location.hash.slice(1))) {
+    if (loader) loader.style.display = 'none'
+    return () => {}
+  }
   let quick = false
   try {
     quick = sessionStorage.getItem('lc-intro') === '1'
@@ -56,7 +60,7 @@ function intro(loader) {
     const flare = $('.loader-flare', loader)
     const top = $('.loader-top', loader)
     const bottom = $('.loader-bottom', loader)
-    const k = quick ? 0.55 : 1
+    const k = quick ? 0.06 : 0.28
     tl
       // 光线从中心向两侧划开
       .fromTo(line, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 1.1 * k, ease: 'expo.inOut' }, 0.15)
@@ -71,9 +75,10 @@ function intro(loader) {
     T = 1.55 * k
   }
 
-  tl.call(unlock, null, T + 0.6)
+  tl.timeScale(1.7)
+  tl.call(unlock, null, T + 0.35)
     // 背景从放大状态缓慢归位
-    .fromTo('.hero-media', { scale: 1.32 }, { scale: 1, duration: 3, ease: 'expo.out' }, T - 0.45)
+    .fromTo('.hero-media', { scale: 1.06 }, { scale: 1, duration: 3, ease: 'expo.out' }, Math.max(0, T - 0.45))
     // 中文名：每个字从遮罩下方升起，从拉长压扁的状态归位
     .fromTo('.hero-cn .ch',
       { yPercent: 130, scaleY: 2.6, skewY: 14, transformOrigin: '50% 100%' },
@@ -86,9 +91,9 @@ function intro(loader) {
       { yPercent: 115 }, { yPercent: 0, duration: 1.5, stagger: 0.12 }, T + 0.75)
     .fromTo('.hero-actions .btn', { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 1.3, stagger: 0.1, clearProps: 'transform,opacity' }, T + 1.05)
     .fromTo(['.nav-logo', '.nav-links a', '.sound-toggle', '.nav-gh', '.nav-cta', '.nav-toggle'], { y: -34, opacity: 0 }, { y: 0, opacity: 1, duration: 1.3, stagger: 0.06, clearProps: 'transform,opacity' }, T + 0.9)
-    // 跑马灯从左往右揭开，滚动提示旋转放大入场
+    // 跑马灯从左往右揭开，作品入口淡入
     .fromTo('.hero-marquee', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2, ease: 'expo.inOut', clearProps: 'clipPath' }, T + 0.8)
-    .fromTo('.scroll-cue', { scale: 0.4, rotation: -120, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 1.8, clearProps: 'transform,opacity' }, T + 1.2)
+    .fromTo('.hero-film', { y: 15, opacity: 0 }, { y: 0, opacity: 1, duration: 1, clearProps: 'transform,opacity' }, T + 1.2)
 
   return unlock
 }
@@ -96,7 +101,7 @@ function intro(loader) {
 function heroScroll() {
   const st = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 }
   gsap.to('.hero-inner', { yPercent: -22, opacity: 0.1, ease: 'none', scrollTrigger: st })
-  gsap.to(['.hero-video', '.plexus'], { yPercent: 14, scale: 1.1, ease: 'none', scrollTrigger: { ...st } })
+  gsap.to(['.hero-video'], { yPercent: 14, scale: 1.1, ease: 'none', scrollTrigger: { ...st } })
 }
 
 /* ---------------- 英文大标题：每个模块一种进场 ---------------- */
@@ -116,7 +121,7 @@ function bigTitles() {
       scrollTrigger: { trigger: el, start: 'top 88%', once: true },
     })
     // 停留期间整行缓慢横移，像镜头推移
-    gsap.fromTo($('.split', el), { xPercent: 3 }, { xPercent: -5, ease: 'none',
+    gsap.fromTo($('.split', el), { xPercent: 1 }, { xPercent: 0, ease: 'none',
       scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 1.4 } })
   })
 }
@@ -169,7 +174,7 @@ function about() {
 
 // 经历时间线：主轴随滚动从上往下画出，每条经历依次点亮节点、揭开时间、滑入内容
 function timeline() {
-  const ol = $('.timeline ol')
+  const ol = $('.timeline-list')
   if (!ol) return
   gsap.fromTo('.tl-spine-fill', { scaleY: 0 }, { scaleY: 1, ease: 'none',
     scrollTrigger: { trigger: ol, start: 'top 75%', end: 'bottom 55%', scrub: 1 } })

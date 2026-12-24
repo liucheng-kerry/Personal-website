@@ -27,7 +27,7 @@ export default function Contact() {
           <SplitChars text="有片子要做，" className="contact-line" />
           <SplitChars text="找我聊聊。" className="contact-line" />
         </h2>
-        <Mask as="p" className="contact-sub">AI 短片、信息流素材、AE 包装或者工作流搭建，都可以先发个需求过来。</Mask>
+        <Mask as="p" className="contact-sub">欢迎聊视频剪辑、三维动效、AI 短片和工作流搭建，也可以直接联系我洽谈工作机会。</Mask>
 
         <InquiryForm />
 
@@ -78,7 +78,7 @@ export default function Contact() {
       <footer className="footer wrap">
         <div className="footer-note">
           <span>© {new Date().getFullYear()} {profile.name}（{profile.alias}）· 保留所有权利</span>
-          <span>本站由{profile.name}（{profile.alias}）借助 Claude 设计与制作，内容仅供学习与交流。</span>
+          <span>本站由{profile.name}（{profile.alias}）借助 Claude 和 Codex 设计与制作，内容仅供学习与交流。</span>
         </div>
         <span className="footer-links">
           <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>

@@ -1,0 +1,62 @@
+* {box-sizing:border-box}
+:root {--accent:#4e7282; --ink:#1a1a1a; --line:#cfdbdf}
+body {margin:0; color:#414141; background:#e8eff1; font:15px/1.7 "Microsoft YaHei", "PingFang SC", sans-serif}
+nav, main {width:min(940px, 94%); margin:auto}
+nav {display:flex; align-items:center; justify-content:space-between; padding:18px 0}
+a {color:#24586c; text-underline-offset:3px}
+a:hover {color:#933811}
+nav a {font-weight:bold; text-decoration:none}
+button {background:#0b2834; color:white; border:none; font:inherit; font-weight:bold; padding:9px 20px; border-radius:24px; cursor:pointer}
+button:hover {background:#2b5c70}
+main {background:white; padding:clamp(20px,5vw,55px); box-shadow:0 8px 44px #0b223011; margin-bottom:30px}
+header,.heading,.links {display:flex; align-items:baseline; flex-wrap:wrap; column-gap:20px}
+header {justify-content:space-between; align-items:center; flex-wrap:nowrap}
+header img {width:84px; height:108px; object-fit:cover; object-position:center top; background:#e7eef1}
+h1,h2,h3,p,dl,dd {margin:0}
+h1,h3 {color:var(--ink)}
+h1 {font-size:35px; line-height:1.3; margin-bottom:8px}
+h1 span {font-size:18px; margin-left:10px; color:var(--accent)}
+h2 {font-size:18px; color:var(--accent); margin:24px 0 12px; letter-spacing:.05em; border-bottom:1.5px solid; padding-bottom:4px}
+h3 {font-size:17px}
+.heading {margin-bottom:4px}
+.heading span, dt {font-weight:bold}
+.heading time {margin-left:auto; font-variant-numeric:tabular-nums}
+.film {font-weight:bold; display:inline-block; margin-bottom:3px}
+article+article {border-top:1px solid var(--line); margin-top:14px; padding-top:14px}
+p+p {margin-top:2px}
+.accounts {margin:10px 0 0; border-collapse:collapse; width:100%; font-size:.95em}
+.accounts th,.accounts td {text-align:left; padding:4px 10px; border-bottom:1px solid #e4ecef}
+.accounts :is(td,th):nth-child(n+3) {text-align:right; font-weight:bold}
+.accounts thead {background:#edf3f5; color:#315766}
+.sr-only {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+dl {display:grid; grid-template-columns:6em 1fr; gap:5px 10px; margin-top:4px}
+@media screen and (max-width:660px) {
+  body {font-size:14px} main {width:100%; padding:20px 16px 32px; margin:0}
+  header {position:relative; display:block}
+  header img {position:absolute; right:0; top:0; width:54px; height:68px}
+  h1 {font-size:28px; margin-bottom:14px} h1 span {display:block; margin:5px 0 0; font-size:16px}
+  .links {column-gap:12px; overflow-wrap:anywhere}
+  .heading {gap:2px 7px; font-size:12px} h3 {font-size:16px;width:100%}
+  .accounts {font-size:12px} .accounts th,.accounts td {padding:6px 2px}
+  dl {grid-template-columns:1fr; gap:1px} dt:not(:first-child) {margin-top:7px}
+  button {padding:8px 14px}
+}
+@page {size:A4; margin:12mm 14mm}
+@media print {
+  nav {display:none}
+  body {background:white; font-size:10.5pt; line-height:1.52}
+  main {box-shadow:none; margin:0; width:auto; padding:0}
+  header img {height:68pt; width:53pt}
+  h1 {font-size:22pt; margin:0 0 3pt} h1 span {font-size:13pt}
+  h2 {font-size:13pt; margin:11pt 0 5pt; padding-bottom:2pt}
+  h3 {font-size:11pt}
+  .heading {margin-bottom:2pt; column-gap:10pt}
+  .heading span,time {font-size:9.4pt}
+  article+article {margin-top:6pt; padding-top:6pt}
+  p+p,dl {margin-top:1pt}
+  dl {gap:2pt 4pt}
+  .accounts {margin-top:4pt}
+  .accounts th,.accounts td {padding:2pt 6pt}
+  article,section:last-child {break-inside:avoid}
+  a {color:#414141}
+}

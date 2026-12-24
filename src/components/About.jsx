@@ -1,4 +1,4 @@
-import { experience, profile, stats } from '../data/content.js'
+import { education, experience, film, profile, stats } from '../data/content.js'
 import { BigTitle, Mask } from '../motion/Split.jsx'
 import CountUp from '../motion/CountUp.jsx'
 import SpotlightCard from './SpotlightCard.jsx'
@@ -60,23 +60,33 @@ export default function About() {
       </div>
 
       <div className="wrap timeline">
-        <Mask as="h3" className="h3">经历</Mask>
-        <ol>
+        <div className="timeline-heading">
+          <Mask as="h3" className="h3">工作与教育经历</Mask>
+          <a className="text-link" href="./resume.html">查看完整简历 ↗</a>
+        </div>
+        <div className="timeline-list">
           <span className="tl-spine" aria-hidden="true"><span className="tl-spine-fill" /></span>
-          {experience.map((e) => (
-            <li key={e.company}>
-              <span className="tl-time"><span className="tl-time-inner">{e.time}</span></span>
-              <span className="tl-dot" aria-hidden="true" />
-              <div className="tl-body">
-                <p className="tl-head">
-                  <strong>{e.company}</strong>
-                  <span>{e.title}</span>
-                </p>
-                <p className="tl-desc">{e.desc}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+          <ol>
+            {[...experience, education].map((e) => (
+              <li key={e.company}>
+                <span className="tl-time"><span className="tl-time-inner">{e.time}</span></span>
+                <span className="tl-dot" aria-hidden="true" />
+                <div className="tl-body">
+                  <p className="tl-head">
+                    <strong>{e.company}</strong>
+                    <span>{e.title}</span>
+                  </p>
+                  <div className="tl-desc">
+                    <p>{e.desc}</p>
+                    {e.details?.map(detail => <p key={detail}>{detail}</p>)}
+                    {e.id === 'tongchong' && <a className="text-link" href={film.url} target="_blank" rel="noreferrer">观看《{film.title}》 ↗</a>}
+                    {e.id === 'knowledge' && <a className="text-link" href="#knowledge">查看三个账号的数据 ↑</a>}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   )
