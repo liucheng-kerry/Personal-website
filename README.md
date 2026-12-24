@@ -43,7 +43,7 @@ npm run dev
 | 简历布局、能力概述和打印样式 | `src/resume.jsx`、`src/styles/resume.css` |
 | 双击预览版构建脚本 | `tools/build-local.mjs` |
 
-首页猫咪主视觉 `public/images/hero-feline.webp` 是为网站生成的装饰插画。原站封面和背景的制作工具在 `tools/portfolio-covers/`、`tools/project-covers/`、`tools/hero-bg/` 和 `tools/section-bg/`。日常构建无需运行这些工具。
+首页背景使用原版蓝色粒子和橙色光带视频 `public/videos/hero.mp4`。视频加载前或系统启用“减少动态效果”时，显示从视频首帧提取的 `public/images/hero-poster.webp`。原站封面和背景的制作工具在 `tools/portfolio-covers/`、`tools/project-covers/`、`tools/hero-bg/` 和 `tools/section-bg/`。日常构建无需运行这些工具。
 
 ## 联系表单和隐私
 

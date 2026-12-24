@@ -1,7 +1,7 @@
 /*
   VOICE   电影感、克制，像一间后期机房：深色取景窗 + 一道光
   IDEA    页面像一条 AE 合成：首页是取景窗和时间码，能力区是图层时间线
-  PICTURE 首页全屏视频（缺失时为 Plexus 点线网络），橙色 Saber 光晕
+  PICTURE 首页全屏视频（加载前显示首帧），橙色 Saber 光晕
   COLOUR  石油蓝底 #0b2230，纸色 #ecebe4 作为经历区反白，Saber 橙 #ff7a2f 做唯一强调
   TYPE    Archivo（宽体，用于英文名与数字）+ Noto Sans SC（中文）
 */
@@ -155,10 +155,15 @@ button { font: inherit; color: inherit; }
   padding:calc(var(--nav-h) + 48px) max(6vw, 24px) 130px;
   overflow:hidden; isolation:isolate; background:#01131d;
 }
-.hero-media {position:absolute; inset:0; z-index:-1; overflow:hidden}
-.hero-video,.hero-art {position:absolute; width:100%; height:100%; object-fit:cover; object-position:50% 40%}
-.hero-media .hero-video {opacity:.23;mix-blend-mode:screen; pointer-events:none}
-.hero-shade {position:absolute; inset:0; background:linear-gradient(0deg,#031622 0%,transparent 27%,transparent 81%,#02101b9c),linear-gradient(90deg,#03131a88,transparent 64%)}
+.hero-media { position: absolute; inset: 0; z-index: -1; will-change: transform; background: radial-gradient(120% 90% at 78% 20%, #1c4258 0%, var(--petrol) 60%); }
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.hero-shade {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 50% at 82% 28%, rgba(255, 122, 47, .22), transparent 70%),
+    linear-gradient(90deg, rgba(11, 34, 48, .88) 0%, rgba(11, 34, 48, .45) 55%, rgba(11, 34, 48, .15) 100%),
+    linear-gradient(0deg, var(--petrol) 0%, transparent 28%);
+}
 .hero-inner {width:min(1280px,100%); margin-inline:auto; display:flex; align-items:flex-end; justify-content:space-between}
 .hero-copy {width:min(49%,545px)}
 .hero-role {color:var(--saber-soft); letter-spacing:.14em; font-weight:600; margin:0 0 24px; font-size:15px}
@@ -187,7 +192,6 @@ button { font: inherit; color: inherit; }
 .hero-marquee .marquee-track {padding-left:20px}
 .hero-marquee::before {content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#061925 0,transparent 46px,transparent calc(100% - 100px),#061925 calc(100% - 45px))}
 .hero-marquee .marquee-control {z-index:2}
-@media(min-width:1101px) {.hero-art {top:4%;height:96%;mask-image:linear-gradient(transparent,black 9%)}}
 @media(min-width:761px) {.nav-right .sound-label {display:none} .nav-right .sound-toggle {width:46px; justify-content:center; padding:0}}
 /* 底部跑马灯 */
 .hero-marquee {
@@ -671,8 +675,6 @@ a.cline-v:hover { color: var(--saber); }
   .nav-links {gap:24px}
   .nav-cta {display:none}
   .hero-copy {width:53%}
-  .hero-art {object-position:56% 50%}
-  .hero-shade {background:linear-gradient(0deg,#041723 0%,transparent 37%),linear-gradient(90deg,#031622e0 0%,#0215219c 42%,transparent 76%)}
   .featured-film {grid-template-columns:1fr auto;gap:8px 20px}
   .feature-story {grid-column:1/-1; grid-row:2}
 }
@@ -694,9 +696,6 @@ a.cline-v:hover { color: var(--saber); }
   .hero {display:flex; align-items:flex-end; padding:clamp(260px,42svh,435px) 22px 84px}
   .hero-inner {align-items:flex-start; flex-direction:column; gap:18px}
   .hero-copy {width:min(100%,540px)}
-  .hero-media .hero-video {opacity:.14}
-  .hero-art {height:clamp(395px,62svh,680px); object-position:82% 50%; top:34px; mask-image:linear-gradient(0deg,transparent,black 38%,black 93%,transparent)}
-  .hero-shade {background:linear-gradient(180deg,#031620 0%,transparent 13%,transparent 31%,#01131d99 47%,#01131d 66%)}
   .hero-role {font-size:13px; margin-bottom:12px; color:#ffc291; text-shadow:0 1px 6px #000}
   .hero-title {flex-direction:row;gap:18px;align-items:flex-end}
   .hero-cn {font-size:clamp(60px,17.5vw,96px)}

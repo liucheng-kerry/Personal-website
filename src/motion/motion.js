@@ -78,7 +78,7 @@ function intro(loader) {
   tl.timeScale(1.7)
   tl.call(unlock, null, T + 0.35)
     // 背景从放大状态缓慢归位
-    .fromTo('.hero-media', { scale: 1.06 }, { scale: 1, duration: 3, ease: 'expo.out' }, Math.max(0, T - 0.45))
+    .fromTo('.hero-media', { scale: 1.32 }, { scale: 1, duration: 3, ease: 'expo.out' }, Math.max(0, T - 0.45))
     // 中文名：每个字从遮罩下方升起，从拉长压扁的状态归位
     .fromTo('.hero-cn .ch',
       { yPercent: 130, scaleY: 2.6, skewY: 14, transformOrigin: '50% 100%' },

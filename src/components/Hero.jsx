@@ -19,8 +19,7 @@ export default function Hero() {
   return (
     <section className={`hero${moving ? '' : ' still'}`} id="top">
       <div className="hero-media" aria-hidden="true">
-        <img className="hero-art" src={profile.heroArt} alt="" fetchPriority="high" />
-        <video ref={video} className="hero-video" src={moving ? profile.heroVideo : undefined}
+        <video ref={video} className="hero-video" src={profile.heroVideo} poster={profile.heroPoster}
           muted loop playsInline preload="none" />
         <div className="hero-shade" />
       </div>

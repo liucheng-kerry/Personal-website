@@ -8,7 +8,7 @@ export const profile = {
   role: '视频剪辑 / AI 设计师',
   heroLine: '三维动效、AI 短片与商业剪辑',
   heroSub: '《它主义宠物》从 Blender 三维制作、AE 动效到剪辑包装，全部由我独立完成。',
-  heroArt: 'images/hero-feline.webp',
+  heroPoster: 'images/hero-poster.webp',
   heroVideo: 'videos/hero.mp4', // 首页背景视频：代码渲染的 16 秒无缝循环（Plexus 点线 + Saber 光带 + 粒子），可替换
   avatar: 'images/avatar-cutout.webp', // 已抠图的透明底人像；原图是 avatar.png
   grain: true, // 全站杂色颗粒，不想要改成 false
